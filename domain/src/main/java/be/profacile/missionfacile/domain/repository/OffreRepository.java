@@ -8,10 +8,16 @@ import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Optional;
+import jakarta.persistence.LockModeType;
+import org.springframework.data.jpa.repository.Lock;
 
 /** Amandine — compléter le repository Spring Data selon le contrat de test. */
 public interface OffreRepository extends JpaRepository<Offre, Long> {
-    // TODO : JpaRepository et recherche indiquée dans docs/sprint-2.md.
+    // Sérialise deux validations concurrentes au sein de la transaction du service.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select o from Offre o where o.id = :id")
+    Optional<Offre> findForValidation(@Param("id") Long id);
 
     // Offres d'un statut donné (ex. EN_VALIDATION pour le gestionnaire, PUBLIEE pour les consultants)
     List<Offre> findByStatut(StatutOffre statut);

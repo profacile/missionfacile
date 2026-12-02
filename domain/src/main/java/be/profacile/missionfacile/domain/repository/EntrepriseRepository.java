@@ -1,6 +1,11 @@
 package be.profacile.missionfacile.domain.repository;
 
-/** Carine — compléter le repository Spring Data selon le contrat de test. */
-public interface EntrepriseRepository {
-    // TODO : JpaRepository et recherche indiquée dans docs/sprint-2.md.
+import be.profacile.missionfacile.domain.model.Entreprise;
+import org.springframework.data.jpa.repository.JpaRepository;
+import java.util.Optional;
+
+public interface EntrepriseRepository extends JpaRepository<Entreprise, Long> {
+    Optional<Entreprise> findByNumeroTva(String numeroTva);
+    Optional<Entreprise> findByEmail(String email);
+    boolean existsByNumeroTvaAndIdNot(String numeroTva, Long id);
 }

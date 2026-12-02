@@ -5,6 +5,25 @@ on:
 permissions:
   contents: read
 jobs:
+  api:
+    name: Exemple PFD-79 — chaîne complète
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Vérifier services, mapping, HTTP, JWT et persistance
+        run: sh mvnw -B -ntp verify
+      - name: Conserver tous les rapports JUnit
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: rapports-exemple-pfd79
+          path: '**/target/surefire-reports/'
+          retention-days: 7
   technical:
     name: Squelette technique
     runs-on: ubuntu-latest

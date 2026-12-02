@@ -1,5 +1,35 @@
 package be.profacile.missionfacile.domain.service;
 
-/** Squelette pour le futur exercice de services. */
+import be.profacile.missionfacile.domain.model.Entreprise;
+import be.profacile.missionfacile.domain.repository.EntrepriseRepository;
+import be.profacile.missionfacile.domain.exception.*;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+@Transactional(readOnly = true)
 public class EntrepriseService {
+    private final EntrepriseRepository entreprises;
+    public EntrepriseService(EntrepriseRepository entreprises) { this.entreprises = entreprises; }
+
+    public Entreprise consulter(Long id, String emailAuthentifie) {
+        // L'identité vient de l'authentification, jamais d'un champ JSON fourni par le client.
+        Entreprise acteur = entreprises.findByEmail(emailAuthentifie)
+            .orElseThrow(() -> new AccesInterditException("Compte entreprise requis"));
+        if (!acteur.getId().equals(id)) throw new AccesInterditException("Ce profil appartient à une autre entreprise");
+        return acteur;
+    }
+
+    @Transactional
+    public Entreprise modifier(Long id, String emailAuthentifie, ModificationEntreprise commande) {
+        Entreprise entreprise = consulter(id, emailAuthentifie);
+        if (commande.numeroTva() != null && entreprises.existsByNumeroTvaAndIdNot(commande.numeroTva(), id)) {
+            throw new ConflitMetierException("Ce numéro de TVA est déjà utilisé");
+        }
+        if (commande.nom() != null) entreprise.setNom(commande.nom());
+        if (commande.numeroTva() != null) entreprise.setNumeroTva(commande.numeroTva());
+        if (commande.secteur() != null) entreprise.setSecteur(commande.secteur());
+        // saveAndFlush rend la violation d'unicité concurrente observable avant de retourner la réponse.
+        return entreprises.saveAndFlush(entreprise);
+    }
 }
