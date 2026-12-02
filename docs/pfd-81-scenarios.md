@@ -8,16 +8,16 @@ Document de contrat (pas d'implémentation de contrôleur à ce stade). Les code
 - Une candidature en doublon pour le couple (offre, consultant) → 409 (`ConflitException`), appuyé par la contrainte unique SQL sur `(offre_id, consultant_id)`.
 - Le statut initial d'une candidature créée est toujours `RECUE`. Ce champ n'est jamais lu depuis la requête.
 - Un consultant ne voit que ses propres candidatures (`GET /api/candidatures`). Une entreprise ne voit que les candidatures reçues sur ses propres offres.
-- Aucun refus automatique des autres candidats lors d'une sélection (confirmé par `docs/sprint-2.md`, point encore ouvert côté analyse).
+- Aucun refus automatique des autres candidats lors d'une sélection : cette règle n'est pas validée (docs/sprint-2.md indique qu'elle « reste à confirmer »).
 
 ### Tableau des transitions (`StatutCandidature.peutPasserA`)
 
 | De \ Vers | RECUE | PRESELECTIONNEE | RETENUE | REFUSEE |
 | --- | --- | --- | --- | --- |
-| RECUE | — | ✅ | ❌ | ✅ |
-| PRESELECTIONNEE | ❌ | — | ✅ | ✅ |
-| RETENUE | ❌ | ❌ | — | ❌ |
-| REFUSEE | ❌ | ❌ | ❌ | — |
+| RECUE | — | Oui | Non | Oui |
+| PRESELECTIONNEE | Non | — | Oui | Oui |
+| RETENUE | Non | Non | — | Non |
+| REFUSEE | Non | Non | Non | — |
 
 RETENUE et REFUSEE sont des états finaux. Toute transition hors tableau → 409 (`RegleMetierException`).
 
