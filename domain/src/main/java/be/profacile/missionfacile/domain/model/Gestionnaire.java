@@ -1,6 +1,15 @@
 package be.profacile.missionfacile.domain.model;
 
-/** Carine — compléter le mapping JPA selon le diagramme et docs/sprint-2.md. */
-public class Gestionnaire {
-    // TODO : annotations, champs, héritage éventuel, relations et accesseurs.
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "gestionnaire")
+public class Gestionnaire extends Utilisateur {
+
+    public Gestionnaire() {
+    }
+
+    public Gestionnaire(String email, String motDePasse, java.time.LocalDateTime dateInscription) {
+        super(email, motDePasse, dateInscription);
+    }
 }
