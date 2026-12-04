@@ -69,3 +69,5 @@ Le sprint 2 portait sur les entités JPA, l’héritage JOINED, les associations
 ## Services du sprint 3
 
 Voir le [guide des interfaces et TODO liés à l’UML](docs/services-sprint-3.md). Les méthodes métier restent à compléter dans `domain.service.impl` ; les contrats sont dans `domain.service`.
+
+Les DTO et mappers sont dans `rest`. Lire [le guide services et tests](docs/services-sprint-3.md) : le build standard valide la référence ; `-Pexercices-services` active les contrats métier à faire passer avant de terminer son ticket.

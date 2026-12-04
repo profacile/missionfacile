@@ -1,7 +1,7 @@
 package be.profacile.missionfacile.domain.service;
 
+import java.util.Set;
 import be.profacile.missionfacile.domain.model.Consultant;
-import be.profacile.missionfacile.domain.dto.request.ModificationConsultantRequest;
 
 /** Contrat métier. Voir docs/services-sprint-3.md et les scénarios UML. */
 public interface ConsultantService {
@@ -10,5 +10,5 @@ public interface ConsultantService {
     Consultant consulterMonProfil(String emailAuthentifie);
 
     /** Activité mise à jour du profil / relations compétences. */
-    Consultant modifierMonProfil(ModificationConsultantRequest request, String emailAuthentifie);
+    Consultant modifierMonProfil(Consultant donnees, Set<Long> competenceIds, String emailAuthentifie);
 }

@@ -1,4 +1,4 @@
-package be.profacile.missionfacile.domain.dto.request;
+package be.profacile.missionfacile.rest.dto.request;
 
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;

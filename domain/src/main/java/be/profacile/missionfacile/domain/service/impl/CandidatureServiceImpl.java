@@ -1,5 +1,6 @@
 package be.profacile.missionfacile.domain.service.impl;
 
+import be.profacile.missionfacile.domain.model.Consultant;
 import be.profacile.missionfacile.domain.model.Candidature;
 import be.profacile.missionfacile.domain.model.StatutCandidature;
 import java.util.List;
@@ -26,6 +27,7 @@ public class CandidatureServiceImpl implements CandidatureService {
         this.entreprises = entreprises;
     }
 
+    // Contrat de référence : CandidatureServiceExerciceTest (-Pexercices-services).
     // UML : UC candidature / états offre PUBLIEE et candidature RECUE.
     @Override
     @Transactional
@@ -39,6 +41,7 @@ public class CandidatureServiceImpl implements CandidatureService {
         throw new UnsupportedOperationException("CandidatureService.postuler à implémenter");
     }
 
+    // Contrat de référence : CandidatureServiceExerciceTest (-Pexercices-services).
     // UML : UC suivi des candidatures / deux acteurs et périmètres.
     @Override
     public List<Candidature> rechercherAccessibles(String emailAuthentifie) {
@@ -50,6 +53,7 @@ public class CandidatureServiceImpl implements CandidatureService {
         throw new UnsupportedOperationException("CandidatureService.rechercherAccessibles à implémenter");
     }
 
+    // Contrat de référence : CandidatureServiceExerciceTest (-Pexercices-services).
     // UML : Diagramme d’états de candidature / décision par l’entreprise propriétaire.
     @Override
     @Transactional

@@ -1,8 +1,9 @@
 package be.profacile.missionfacile.domain.service.impl;
 
+import java.util.Set;
+import be.profacile.missionfacile.domain.model.StatutOffre;
 import be.profacile.missionfacile.domain.model.Offre;
 import java.util.List;
-import be.profacile.missionfacile.domain.dto.request.CreationOffreRequest;
 import be.profacile.missionfacile.domain.service.OffreService;
 import be.profacile.missionfacile.domain.repository.OffreRepository;
 import be.profacile.missionfacile.domain.repository.EntrepriseRepository;
@@ -23,10 +24,12 @@ public class OffreServiceImpl implements OffreService {
         this.competences = competences;
     }
 
+    // Contrat de référence : OffreServiceExerciceTest (-Pexercices-services).
     // UML : UC déposer une offre / activité de validation / état initial BROUILLON.
     @Override
     @Transactional
-    public Offre creer(CreationOffreRequest request, String emailAuthentifie) {
+    public Offre creer(Offre donnees, Set<Long> competenceIds, String emailAuthentifie) {
+        // TODO : donnees vient du mapper REST ; vérifier ses champs métier. Les relations sont chargées via les identifiants séparés, jamais acceptées aveuglément.
         // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
         // TODO 2. Résoudre l’entreprise à partir de emailAuthentifie ; refuser consultant ou gestionnaire.
         // TODO 3. Valider titre, description, lieu non blancs et limites JPA, durée strictement positive, TJM non négatif avec BigDecimal.compareTo.
@@ -36,6 +39,7 @@ public class OffreServiceImpl implements OffreService {
         throw new UnsupportedOperationException("OffreService.creer à implémenter");
     }
 
+    // Contrat de référence : OffreServiceExerciceTest (-Pexercices-services).
     // UML : UC catalogue visiteur / filtre de visibilité.
     @Override
     public List<Offre> rechercherPubliees() {
@@ -46,6 +50,7 @@ public class OffreServiceImpl implements OffreService {
         throw new UnsupportedOperationException("OffreService.rechercherPubliees à implémenter");
     }
 
+    // Contrat de référence : OffreServiceExerciceTest (-Pexercices-services).
     // UML : UC détail public / alternative offre non publiée.
     @Override
     public Offre consulterPubliee(Long id) {
@@ -56,6 +61,7 @@ public class OffreServiceImpl implements OffreService {
         throw new UnsupportedOperationException("OffreService.consulterPubliee à implémenter");
     }
 
+    // Contrat de référence : OffreServiceExerciceTest (-Pexercices-services).
     // UML : Diagramme d’états BROUILLON → EN_VALIDATION.
     @Override
     @Transactional

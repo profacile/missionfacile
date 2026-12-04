@@ -16,6 +16,7 @@ public class CompetenceServiceImpl implements CompetenceService {
         this.competences = competences;
     }
 
+    // Contrat de référence : CompetenceServiceExerciceTest (-Pexercices-services).
     // UML : UC rechercher les compétences / référentiel partagé.
     @Override
     public List<Competence> rechercher(String libelle) {
