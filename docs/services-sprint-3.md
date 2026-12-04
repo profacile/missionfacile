@@ -14,6 +14,7 @@ Ne pas accepter une entité JPA complète dans le JSON. Ne pas sérialiser l’e
 
 | Interface (`domain.service`) | Classe (`domain.service.impl`) | Méthodes |
 |---|---|---|
+| `OffreValidationService` | `OffreValidationServiceImpl` | `valider` (exemple complet) |
 | `EntrepriseService` | `EntrepriseServiceImpl` | `consulter`, `modifier` |
 | `GestionnaireService` | `GestionnaireServiceImpl` | `validerOffre` |
 | `CompetenceService` | `CompetenceServiceImpl` | `rechercher` |
@@ -71,4 +72,8 @@ Pour les opérations concurrentes, tester la base et la stratégie de verrouilla
 
 ## Exemple Carine
 
-La PR de démonstration PFD-79 reste séparée de develop. Son implémentation fonctionnelle doit être conservée lors de son intégration : utiliser `EntrepriseServiceImpl` et le contrat de validation, sans remplacer le code abouti par les TODO. Les commandes et interfaces ci-dessus préparent le contrat commun ; ne pas copier deux beans pour la même opération.
+Cette proposition inclut l’exemple PFD-79 déjà préparé (PR #3), adapté aux interfaces sans supprimer sa logique. `EntrepriseServiceImpl` et `OffreValidationServiceImpl` sont fonctionnels et testés ; `GestionnaireServiceImpl` délègue à cette validation. Ne pas les remplacer par des TODO. La commande existante `domain.service.ModificationEntreprise` reste compatible avec le mapper REST. Les autres services sont les exercices à compléter. La validation JWT de l’exemple est conservée ; le serveur d’émission des jetons et les migrations restent à intégrer avec PFD-94.
+
+## Vérification de cette préparation
+
+`mvnw.cmd clean verify` : **39 tests réussis**, incluant l’exemple PFD-79, les contrôles d’accès HTTP et la persistance H2. Les autres méthodes de services restent volontairement à implémenter.

@@ -28,21 +28,23 @@ public class Offre {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, length = 150)
+    @Column(name = "titre", nullable = false, length = 150)
     private String titre;
 
-    @Column(columnDefinition = "TEXT")
+    @Column(name = "description", nullable = false, columnDefinition = "TEXT")
     private String description;
 
+    @Column(name = "lieu", nullable = false)
     private String lieu;
 
+    @Column(name = "duree_jours", nullable = false)
     private int dureeJours;
 
-    @Column(precision = 10, scale = 2)
+    @Column(name = "tjm_max", nullable = false, precision = 10, scale = 2)
     private BigDecimal tjmMax;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(name = "statut", nullable = false, length = 20)
     private StatutOffre statut = StatutOffre.BROUILLON;
 
     // « publie » : Entreprise 1 —— * Offre
@@ -167,6 +169,12 @@ public class Offre {
     public void setTjmMax(BigDecimal tjmMax) {
         this.tjmMax = tjmMax;
     }
+
+    public void setStatut(StatutOffre statut) { this.statut = statut; }
+
+    public void setEntreprise(Entreprise entreprise) { this.entreprise = entreprise; }
+
+    public void setCompetences(Set<Competence> competences) { this.competences = competences; }
 
     public StatutOffre getStatut() {
         return statut;
