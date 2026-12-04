@@ -1,6 +1,5 @@
 package be.profacile.missionfacile.domain.service;
 
-import be.profacile.missionfacile.domain.dto.request.EntreprisePatchRequest;
 import be.profacile.missionfacile.domain.model.Entreprise;
 import be.profacile.missionfacile.domain.repository.EntrepriseRepository;
 import be.profacile.missionfacile.domain.exception.*;
@@ -42,7 +41,7 @@ class EntrepriseServiceTest {
         var profil = profil();
         when(entreprises.findByEmail("entreprise@example.invalid")).thenReturn(Optional.of(profil));
         when(entreprises.saveAndFlush(profil)).thenReturn(profil);
-        var resultat = service.modifier(10L, "entreprise@example.invalid", new EntreprisePatchRequest(" Nouveau ", null, null));
+        var resultat = service.modifier(10L, "entreprise@example.invalid", modifications(" Nouveau ", null, null));
         assertEquals("Nouveau", resultat.getNom());
         assertEquals("TVA-TEST", resultat.getNumeroTva()); assertEquals("IT", resultat.getSecteur());
     }
@@ -50,10 +49,17 @@ class EntrepriseServiceTest {
         var profil = profil();
         when(entreprises.findByEmail("entreprise@example.invalid")).thenReturn(Optional.of(profil));
         when(entreprises.existsByNumeroTvaAndIdNot("AUTRE-TVA", 10L)).thenReturn(true);
-        assertThrows(ConflitMetierException.class, () -> service.modifier(10L, "entreprise@example.invalid", new EntreprisePatchRequest("Nouveau", "AUTRE-TVA", null)));
+        assertThrows(ConflitMetierException.class, () -> service.modifier(10L, "entreprise@example.invalid", modifications("Nouveau", "AUTRE-TVA", null)));
         assertEquals("Avant", profil.getNom()); verify(entreprises, never()).saveAndFlush(any());
     }
-    @Test void unDtoAvecUneValeurBlancheEstRefuse() {
-        assertThrows(IllegalArgumentException.class, () -> new EntreprisePatchRequest("   ", null, null));
+    @Test void uneValeurBlancheEstRefuseeSansSauvegarde() throws Exception {
+        var profil = profil();
+        when(entreprises.findByEmail("entreprise@example.invalid")).thenReturn(Optional.of(profil));
+        assertThrows(IllegalArgumentException.class, () -> service.modifier(10L, "entreprise@example.invalid", modifications("   ", null, null)));
+        assertEquals("Avant", profil.getNom());
+        verify(entreprises, never()).saveAndFlush(any());
+    }
+    private static Entreprise modifications(String nom, String tva, String secteur) {
+        var e = new Entreprise(); e.setNom(nom); e.setNumeroTva(tva); e.setSecteur(secteur); return e;
     }
 }

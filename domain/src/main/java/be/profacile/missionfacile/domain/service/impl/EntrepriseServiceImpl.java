@@ -1,6 +1,5 @@
 package be.profacile.missionfacile.domain.service.impl;
 
-import be.profacile.missionfacile.domain.dto.request.EntreprisePatchRequest;
 import be.profacile.missionfacile.domain.service.*;
 
 import be.profacile.missionfacile.domain.model.Entreprise;
@@ -26,15 +25,24 @@ public class EntrepriseServiceImpl implements EntrepriseService {
 
     @Transactional
     @Override
-    public Entreprise modifier(Long id, String emailAuthentifie, EntreprisePatchRequest request) {
+    public Entreprise modifier(Long id, String emailAuthentifie, Entreprise donnees) {
         Entreprise entreprise = consulter(id, emailAuthentifie);
-        if (request.numeroTva() != null && entreprises.existsByNumeroTvaAndIdNot(request.numeroTva(), id)) {
+        if (donnees == null) throw new IllegalArgumentException("Modifications requises");
+        String nom = normaliser(donnees.getNom());
+        String numeroTva = normaliser(donnees.getNumeroTva());
+        String secteur = normaliser(donnees.getSecteur());
+        if (numeroTva != null && entreprises.existsByNumeroTvaAndIdNot(numeroTva, id)) {
             throw new ConflitMetierException("Ce numéro de TVA est déjà utilisé");
         }
-        if (request.nom() != null) entreprise.setNom(request.nom());
-        if (request.numeroTva() != null) entreprise.setNumeroTva(request.numeroTva());
-        if (request.secteur() != null) entreprise.setSecteur(request.secteur());
+        if (nom != null) entreprise.setNom(nom);
+        if (numeroTva != null) entreprise.setNumeroTva(numeroTva);
+        if (secteur != null) entreprise.setSecteur(secteur);
         // saveAndFlush rend la violation d'unicité concurrente observable avant de retourner la réponse.
         return entreprises.saveAndFlush(entreprise);
+    }
+    private static String normaliser(String valeur) {
+        if (valeur == null) return null;
+        if (valeur.isBlank() || valeur.length() > 255) throw new IllegalArgumentException("Champ vide ou trop long");
+        return valeur.strip();
     }
 }

@@ -29,21 +29,21 @@ La consultation d’un profil tiers renvoie 403 sans révéler si l’identifian
 ## 2. Suivre une modification de profil
 
 1. `EntrepriseController` reçoit le JSON et le `Principal` authentifié. `@Valid` vérifie les contraintes du DTO.
-2. Le contrôleur transmet directement le DTO partagé `EntreprisePatchRequest` au service.
+2. `EntrepriseMapper.toEntity` transforme `EntreprisePatchRequest` en modifications de profil ; le service contrôle le propriétaire puis applique les valeurs présentes.
 3. `EntrepriseService.modifier` vérifie le propriétaire, l’unicité de la TVA et applique seulement les valeurs présentes.
 4. Le repository sauvegarde et déclenche les contraintes SQL. `@Transactional` assure l’annulation de la modification si la sauvegarde échoue.
 5. Le mapper construit `EntrepriseResponse`. Le mot de passe, l’email et les relations JPA n’y figurent pas.
 6. Le contrôleur retourne la réponse JSON. `ApiExceptionHandler` traduit les exceptions métier en codes HTTP.
 
-Le mapper ne consulte aucun repository. Le contrôleur ne contient aucune requête SQL et aucune règle de publication. Le DTO d’entrée partagé est dans `domain.dto.request` ; les DTO de réponse restent dans `rest`. `domain` ne dépend jamais de `rest`.
+Le mapper ne consulte aucun repository. Le contrôleur ne contient aucune requête SQL et aucune règle de publication. Le DTO d’entrée est dans `rest.dto.request` ; les DTO de réponse restent dans `rest`. `domain` ne dépend jamais de `rest`.
 
 ## 3. Où lire le code
 
 | Couche | Fichiers principaux |
 | --- | --- |
-| Domaine | `domain/service/EntrepriseService`, `domain/dto/request/EntreprisePatchRequest`, `OffreValidationService` |
+| Domaine | `domain/service/EntrepriseService`, `domain/model/Entreprise`, `OffreValidationService` |
 | Exceptions métier | `domain/exception/AccesInterditException`, `RessourceIntrouvableException`, `ConflitMetierException` |
-| Entrée et sortie HTTP | `domain/dto/request/EntreprisePatchRequest`, `rest/dto/response/EntrepriseResponse`, `OffreValidationResponse` |
+| Entrée et sortie HTTP | `rest/dto/request/EntreprisePatchRequest`, `rest/dto/response/EntrepriseResponse`, `OffreValidationResponse` |
 | Mapping | `rest/mapper/EntrepriseMapper`, `OffreValidationMapper` |
 | Contrôleurs | `rest/controller/EntrepriseController`, `OffreValidationController` |
 | Erreurs | `rest/error/ApiExceptionHandler` |
