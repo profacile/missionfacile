@@ -57,3 +57,7 @@ Les fichiers de tests et de configuration désignent profacile dans CODEOWNERS. 
 ## Périmètre
 
 Cette semaine porte sur les entités JPA, l'héritage JOINED, les associations, les énumérations et les repositories. La logique des services, les contrôleurs, DTO, emails, authentification et modifications automatiques de statuts seront développés dans les sprints suivants. Les données et identifiants de test sont fictifs.
+
+## Services du sprint 3
+
+Voir le [guide des interfaces et TODO liés à l’UML](docs/services-sprint-3.md). Les méthodes métier restent à compléter dans `domain.service.impl` ; les contrats sont dans `domain.service`.
