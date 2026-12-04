@@ -62,3 +62,21 @@ jobs:
           name: rapports-metier
           path: 'domain/target/surefire-reports/'
           retention-days: 7
+
+  rest-mappers:
+    name: Mappers REST — contrats des DTO
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Vérifier les conversions et les champs PATCH
+        run: sh mvnw -B -ntp -pl rest -am test '-Dtest=*Mapper*Test' -Dsurefire.failIfNoSpecifiedTests=false
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: rapports-mappers-rest
+          path: rest/target/surefire-reports/
