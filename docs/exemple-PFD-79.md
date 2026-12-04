@@ -29,21 +29,21 @@ La consultation d’un profil tiers renvoie 403 sans révéler si l’identifian
 ## 2. Suivre une modification de profil
 
 1. `EntrepriseController` reçoit le JSON et le `Principal` authentifié. `@Valid` vérifie les contraintes du DTO.
-2. `EntrepriseMapper.toCommande` transforme le DTO HTTP en `ModificationEntreprise`, objet du domaine.
+2. Le contrôleur transmet directement le DTO partagé `EntreprisePatchRequest` au service.
 3. `EntrepriseService.modifier` vérifie le propriétaire, l’unicité de la TVA et applique seulement les valeurs présentes.
 4. Le repository sauvegarde et déclenche les contraintes SQL. `@Transactional` assure l’annulation de la modification si la sauvegarde échoue.
 5. Le mapper construit `EntrepriseResponse`. Le mot de passe, l’email et les relations JPA n’y figurent pas.
 6. Le contrôleur retourne la réponse JSON. `ApiExceptionHandler` traduit les exceptions métier en codes HTTP.
 
-Le mapper ne consulte aucun repository. Le contrôleur ne contient aucune requête SQL et aucune règle de publication. Les DTO restent dans `rest` ; `domain` ne dépend jamais de `rest`.
+Le mapper ne consulte aucun repository. Le contrôleur ne contient aucune requête SQL et aucune règle de publication. Le DTO d’entrée partagé est dans `domain.dto.request` ; les DTO de réponse restent dans `rest`. `domain` ne dépend jamais de `rest`.
 
 ## 3. Où lire le code
 
 | Couche | Fichiers principaux |
 | --- | --- |
-| Domaine | `domain/service/EntrepriseService`, `ModificationEntreprise`, `OffreValidationService` |
+| Domaine | `domain/service/EntrepriseService`, `domain/dto/request/EntreprisePatchRequest`, `OffreValidationService` |
 | Exceptions métier | `domain/exception/AccesInterditException`, `RessourceIntrouvableException`, `ConflitMetierException` |
-| Entrée et sortie HTTP | `rest/dto/request/EntreprisePatchRequest`, `rest/dto/response/EntrepriseResponse`, `OffreValidationResponse` |
+| Entrée et sortie HTTP | `domain/dto/request/EntreprisePatchRequest`, `rest/dto/response/EntrepriseResponse`, `OffreValidationResponse` |
 | Mapping | `rest/mapper/EntrepriseMapper`, `OffreValidationMapper` |
 | Contrôleurs | `rest/controller/EntrepriseController`, `OffreValidationController` |
 | Erreurs | `rest/error/ApiExceptionHandler` |
@@ -73,7 +73,7 @@ Les tests HTTP créent une base H2 éphémère, leurs comptes fictifs, des clés
 | Tests JPA du sprint 2 | Mapping, héritage, persistance, recherches, contraintes SQL |
 | `EntrepriseServiceTest` | Propriété, modification partielle, normalisation, doublon TVA |
 | `OffreValidationServiceTest` | Gestionnaire, publication, état incompatible, ressource absente |
-| `EntrepriseMapperTest` | Commande, champs de réponse, absence de secrets et réponse de validation |
+| `EntrepriseMapperTest` | Champs de réponse, absence de secrets et réponse de validation |
 | `Pfd79ApiTest` | Chaîne HTTP + JWT + services + vraie base H2 ; 200/400/401/403/404/409 et persistance |
 
 Un test utile doit prouver un comportement observable. Exemple : après une tentative d’intrusion, vérifier que le nom de l’entreprise n’a pas changé en base, en plus de vérifier le code 403.
@@ -101,6 +101,6 @@ Utiliser ensuite [les requêtes HTTP](exemple-PFD-79.http), en remplaçant les i
 
 Pour son propre ticket : décrire les endpoints et autorisations, créer les DTO, écrire le service, ajouter le mapper et le contrôleur, puis démontrer au moins un succès, une entrée invalide et un refus métier ou d’accès. Adapter les règles au scénario de son projet, sans copier aveuglément les noms de cet exemple.
 
-Dans la pull request vers `develop`, indiquer les dépendances, la commande de test, son résultat et un exemple de requête. Ne pas fusionner directement dans `main` ou `develop`.
+Dans la pull request vers `develop`, indiquer les dépendances, le DTO de test, son résultat et un exemple de requête. Ne pas fusionner directement dans `main` ou `develop`.
 
 Questions à savoir expliquer : pourquoi séparer DTO et entité ? Pourquoi un contrôle de rôle ne suffit-il pas pour le profil ? Pourquoi la contrainte unique SQL reste-t-elle nécessaire après le contrôle du service ? Pourquoi la publication utilise-t-elle une transaction et un verrou ?

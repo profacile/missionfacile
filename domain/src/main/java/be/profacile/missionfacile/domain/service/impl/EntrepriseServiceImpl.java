@@ -1,5 +1,6 @@
 package be.profacile.missionfacile.domain.service.impl;
 
+import be.profacile.missionfacile.domain.dto.request.EntreprisePatchRequest;
 import be.profacile.missionfacile.domain.service.*;
 
 import be.profacile.missionfacile.domain.model.Entreprise;
@@ -25,14 +26,14 @@ public class EntrepriseServiceImpl implements EntrepriseService {
 
     @Transactional
     @Override
-    public Entreprise modifier(Long id, String emailAuthentifie, ModificationEntreprise commande) {
+    public Entreprise modifier(Long id, String emailAuthentifie, EntreprisePatchRequest request) {
         Entreprise entreprise = consulter(id, emailAuthentifie);
-        if (commande.numeroTva() != null && entreprises.existsByNumeroTvaAndIdNot(commande.numeroTva(), id)) {
+        if (request.numeroTva() != null && entreprises.existsByNumeroTvaAndIdNot(request.numeroTva(), id)) {
             throw new ConflitMetierException("Ce numéro de TVA est déjà utilisé");
         }
-        if (commande.nom() != null) entreprise.setNom(commande.nom());
-        if (commande.numeroTva() != null) entreprise.setNumeroTva(commande.numeroTva());
-        if (commande.secteur() != null) entreprise.setSecteur(commande.secteur());
+        if (request.nom() != null) entreprise.setNom(request.nom());
+        if (request.numeroTva() != null) entreprise.setNumeroTva(request.numeroTva());
+        if (request.secteur() != null) entreprise.setSecteur(request.secteur());
         // saveAndFlush rend la violation d'unicité concurrente observable avant de retourner la réponse.
         return entreprises.saveAndFlush(entreprise);
     }
