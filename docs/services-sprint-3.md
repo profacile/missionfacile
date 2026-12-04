@@ -7,7 +7,6 @@ Carine : entreprise et validation ; Amandine : compétences et offres ; Bernard 
 `rest/controller → domain/service/XxxService → domain/service/impl/XxxServiceImpl → repositories`.
 Le contrôleur injecte **l’interface**. Spring fournit l’unique implémentation annotée `@Service`.
 Les interfaces définissent le contrat ; les classes `Impl` contiennent les TODO numérotés dans l’ordre du scénario.
-Les commandes de `service.command` sont des données métier, pas des DTO HTTP : le mapper REST transforme le DTO validé en commande.
 Ne pas accepter une entité JPA complète dans le JSON. Ne pas sérialiser l’entité renvoyée par un service directement.
 
 ## Contrats préparés
@@ -72,8 +71,20 @@ Pour les opérations concurrentes, tester la base et la stratégie de verrouilla
 
 ## Exemple Carine
 
-Cette proposition inclut l’exemple PFD-79 déjà préparé (PR #3), adapté aux interfaces sans supprimer sa logique. `EntrepriseServiceImpl` et `OffreValidationServiceImpl` sont fonctionnels et testés ; `GestionnaireServiceImpl` délègue à cette validation. Ne pas les remplacer par des TODO. La commande existante `domain.service.ModificationEntreprise` reste compatible avec le mapper REST. Les autres services sont les exercices à compléter. La validation JWT de l’exemple est conservée ; le serveur d’émission des jetons et les migrations restent à intégrer avec PFD-94.
+Cette proposition inclut l’exemple PFD-79 déjà préparé (PR #3), adapté aux interfaces sans supprimer sa logique. `EntrepriseServiceImpl` et `OffreValidationServiceImpl` sont fonctionnels et testés ; `GestionnaireServiceImpl` délègue à cette validation. Ne pas les remplacer par des TODO. Le DTO partagé `domain.dto.request.EntreprisePatchRequest` reste compatible avec le mapper REST. Les autres services sont les exercices à compléter. La validation JWT de l’exemple est conservée ; le serveur d’émission des jetons et les migrations restent à intégrer avec PFD-94.
 
 ## Vérification de cette préparation
 
-`mvnw.cmd clean verify` : **39 tests réussis**, incluant l’exemple PFD-79, les contrôles d’accès HTTP et la persistance H2. Les autres méthodes de services restent volontairement à implémenter.
+`mvnw.cmd clean verify` : **38 tests réussis**, incluant l’exemple PFD-79, les contrôles d’accès HTTP et la persistance H2. Les autres méthodes de services restent volontairement à implémenter.
+
+## Parcours simplifié : les DTO directement dans les services
+
+`JSON → Request DTO → Mapper → Service → Repository`
+
+Les DTO d’entrée se trouvent dans `domain.dto.request`. Ils sont partagés : le contrôleur reçoit ce même type avec `@RequestBody @Valid`, puis le transmet directement à la méthode du service. Il n’y a aucun objet d’entrée supplémentaire à construire.
+
+Le mapper convertit les DTO en entités et les entités en DTO de réponse lorsque nécessaire. Il ne valide pas les droits et n’appelle pas les repositories. Dans une écriture, le service contrôle les droits, charge les références et utilise le mapper pour les champs autorisés avant de sauvegarder. La position du mapper dépend donc du sens de conversion ; le schéma ci-dessus présente les responsabilités, pas un appel supplémentaire obligatoire avant chaque service.
+
+Le module `rest` dépend de `domain`. Les services utilisent `domain.dto.request`, jamais `rest.dto.request` : aucun cycle Maven ni nouveau module. Les DTO de réponse et les mappers REST existants restent dans `rest`. Les champs d’identité, rôles, états initiaux et horodatages serveur ne doivent pas être acceptés librement dans le DTO.
+
+Pour compléter un service : recevoir le DTO, contrôler les règles décrites dans les TODO, mapper les champs autorisés vers l’entité, associer les références chargées, puis appeler le repository. Le mapper de sortie produit la réponse sans exposer le graphe JPA ni les secrets.

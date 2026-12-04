@@ -2,7 +2,7 @@ package be.profacile.missionfacile.domain.service.impl;
 
 import be.profacile.missionfacile.domain.model.Offre;
 import java.util.List;
-import be.profacile.missionfacile.domain.service.command.CreationOffre;
+import be.profacile.missionfacile.domain.dto.request.CreationOffreRequest;
 import be.profacile.missionfacile.domain.service.OffreService;
 import be.profacile.missionfacile.domain.repository.OffreRepository;
 import be.profacile.missionfacile.domain.repository.EntrepriseRepository;
@@ -26,7 +26,7 @@ public class OffreServiceImpl implements OffreService {
     // UML : UC déposer une offre / activité de validation / état initial BROUILLON.
     @Override
     @Transactional
-    public Offre creer(CreationOffre commande, String emailAuthentifie) {
+    public Offre creer(CreationOffreRequest request, String emailAuthentifie) {
         // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
         // TODO 2. Résoudre l’entreprise à partir de emailAuthentifie ; refuser consultant ou gestionnaire.
         // TODO 3. Valider titre, description, lieu non blancs et limites JPA, durée strictement positive, TJM non négatif avec BigDecimal.compareTo.

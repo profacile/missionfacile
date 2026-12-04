@@ -1,7 +1,6 @@
 package be.profacile.missionfacile.rest.mapper;
 
 import be.profacile.missionfacile.domain.model.*;
-import be.profacile.missionfacile.rest.dto.request.EntreprisePatchRequest;
 import be.profacile.missionfacile.rest.dto.response.EntrepriseResponse;
 import java.util.Arrays;
 import org.junit.jupiter.api.Test;
@@ -15,10 +14,6 @@ class EntrepriseMapperTest {
         assertEquals("Exemple", response.nom()); assertEquals("TEST", response.numeroTva()); assertEquals("IT", response.secteur());
         assertEquals(java.util.List.of("id", "nom", "numeroTva", "secteur"),
             Arrays.stream(EntrepriseResponse.class.getRecordComponents()).map(c -> c.getName()).toList());
-    }
-    @Test void lesValeursAbsentesRestentAbsentesDansLaCommande() {
-        var commande = new EntrepriseMapper().toCommande(new EntreprisePatchRequest(" Nom ", null, null));
-        assertEquals("Nom", commande.nom()); assertNull(commande.numeroTva()); assertNull(commande.secteur());
     }
     @Test void laReponseDeValidationContientLEtatEtLeGestionnaire() throws Exception {
         var gestionnaire = new Gestionnaire();

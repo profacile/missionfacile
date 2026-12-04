@@ -1,7 +1,7 @@
 package be.profacile.missionfacile.domain.service.impl;
 
 import be.profacile.missionfacile.domain.model.Consultant;
-import be.profacile.missionfacile.domain.service.command.ModificationConsultant;
+import be.profacile.missionfacile.domain.dto.request.ModificationConsultantRequest;
 import be.profacile.missionfacile.domain.service.ConsultantService;
 import be.profacile.missionfacile.domain.repository.ConsultantRepository;
 import be.profacile.missionfacile.domain.repository.CompetenceRepository;
@@ -32,9 +32,9 @@ public class ConsultantServiceImpl implements ConsultantService {
     // UML : Activité mise à jour du profil / relations compétences.
     @Override
     @Transactional
-    public Consultant modifierMonProfil(ModificationConsultant commande, String emailAuthentifie) {
+    public Consultant modifierMonProfil(ModificationConsultantRequest request, String emailAuthentifie) {
         // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Réutiliser consulterMonProfil ; valider commande et les champs non nuls (PATCH).
+        // TODO 2. Réutiliser consulterMonProfil ; valider request et les champs non nuls (PATCH).
         // TODO 3. Contrôler nom/prénom, TJM non négatif et disponibilité renseignée si modifiée ; ne pas modifier email ou motDePasse ici.
         // TODO 4. Si competenceIds est non nul, charger chaque compétence ; refuser une référence absente avant toute mutation.
         // TODO 5. Mettre à jour uniquement les champs autorisés ; sauvegarder puis retourner le profil à mapper.
