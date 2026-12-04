@@ -1,5 +1,21 @@
 package be.profacile.missionfacile.domain.service;
 
-/** Squelette pour le futur exercice de services. */
-public class OffreService {
+import be.profacile.missionfacile.domain.model.Offre;
+import java.util.List;
+import be.profacile.missionfacile.domain.service.command.CreationOffre;
+
+/** Contrat métier. Voir docs/services-sprint-3.md et les scénarios UML. */
+public interface OffreService {
+
+    /** UC déposer une offre / activité de validation / état initial BROUILLON. */
+    Offre creer(CreationOffre commande, String emailAuthentifie);
+
+    /** UC catalogue visiteur / filtre de visibilité. */
+    List<Offre> rechercherPubliees();
+
+    /** UC détail public / alternative offre non publiée. */
+    Offre consulterPubliee(Long id);
+
+    /** Diagramme d’états BROUILLON → EN_VALIDATION. */
+    Offre soumettre(Long id, String emailAuthentifie);
 }
