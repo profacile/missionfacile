@@ -8,4 +8,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface CandidatureRepository extends JpaRepository<Candidature, Long> {
 
     List<Candidature> findByOffreId(Long offreId);
+
+    List<Candidature> findByConsultantId(Long consultantId);
+
+    List<Candidature> findByOffreEntrepriseId(Long entrepriseId);
+
+    boolean existsByOffreIdAndConsultantId(Long offreId, Long consultantId);
 }
