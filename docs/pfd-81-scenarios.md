@@ -4,8 +4,8 @@ Document de contrat (pas d'implémentation de contrôleur à ce stade). Les code
 
 ## Règles générales
 
-- Une candidature n'est possible que sur une offre au statut `PUBLIEE`. Sinon → 409 (`RegleMetierException`).
-- Une candidature en doublon pour le couple (offre, consultant) → 409 (`ConflitException`), appuyé par la contrainte unique SQL sur `(offre_id, consultant_id)`.
+- Une candidature n'est possible que sur une offre au statut `PUBLIEE`. Sinon → 409 (`ConflitMetierException`).
+- Une candidature en doublon pour le couple (offre, consultant) → 409 (`ConflitMetierException`), appuyé par la contrainte unique SQL sur `(offre_id, consultant_id)`.
 - Le statut initial d'une candidature créée est toujours `RECUE`. Ce champ n'est jamais lu depuis la requête.
 - Un consultant ne voit que ses propres candidatures (`GET /api/candidatures`). Une entreprise ne voit que les candidatures reçues sur ses propres offres.
 - Aucun refus automatique des autres candidats lors d'une sélection : cette règle n'est pas validée (docs/sprint-2.md indique qu'elle « reste à confirmer »).
@@ -19,7 +19,7 @@ Document de contrat (pas d'implémentation de contrôleur à ce stade). Les code
 | RETENUE | Non | Non | — | Non |
 | REFUSEE | Non | Non | Non | — |
 
-RETENUE et REFUSEE sont des états finaux. Toute transition hors tableau → 409 (`RegleMetierException`).
+RETENUE et REFUSEE sont des états finaux. Toute transition hors tableau → 409 (`ConflitMetierException`).
 
 ---
 
@@ -30,8 +30,8 @@ RETENUE et REFUSEE sont des états finaux. Toute transition hors tableau → 409
 - **200 Succès** : `ConsultantResponse` du consultant authentifié.
 - **400 Entrée invalide** : non applicable (pas de corps de requête).
 - **401 Non authentifié** : token absent, expiré ou invalide.
-- **403 Mauvais rôle** : le token identifie une Entreprise ou un Gestionnaire.
-- **404 Ressource absente** : le consultant associé au token n'existe plus.
+- **403 Mauvais rôle** : le token identifie une Entreprise ou un Gestionnaire, ou le compte n'a pas de profil consultant (`AccesInterditException`).
+- **404 Ressource absente** : non applicable.
 - **409 Conflit** : non applicable.
 
 ### Exemple de réponse (200)
@@ -53,12 +53,13 @@ RETENUE et REFUSEE sont des états finaux. Toute transition hors tableau → 409
 ## PATCH /api/consultants/me
 
 - **Rôle requis** : CONSULTANT.
+- **DTO d'entrée** : `ModificationConsultantRequest` (nom, prenom, tjm, disponibleLe, competenceIds).
 - **Contrôle de propriété** : modifie uniquement le consultant du token ; aucun identifiant externe accepté.
 - **200 Succès** : `ConsultantResponse` mis à jour. Les champs absents de la requête conservent leur valeur actuelle (sémantique PATCH).
-- **400 Entrée invalide** : un champ fourni est syntaxiquement ou sémantiquement invalide (ex. `tjm` négatif) — appliqué une fois la validation Bean disponible.
+- **400 Entrée invalide** : un champ fourni est syntaxiquement ou sémantiquement invalide (ex. `tjm` négatif) → `IllegalArgumentException`.
 - **401 Non authentifié** : token absent, expiré ou invalide.
-- **403 Mauvais rôle** : appelant non CONSULTANT.
-- **404 Ressource absente** : consultant introuvable.
+- **403 Mauvais rôle** : appelant non CONSULTANT, ou le compte n'a pas de profil consultant (`AccesInterditException`).
+- **404 Ressource absente** : compétence référencée introuvable (`RessourceIntrouvableException`).
 - **409 Conflit** : non applicable pour ce sprint.
 
 ### Exemple de requête
@@ -79,11 +80,11 @@ RETENUE et REFUSEE sont des états finaux. Toute transition hors tableau → 409
 - **Rôle requis** : CONSULTANT.
 - **Contrôle de propriété** : aucun, le consultant postule en son nom propre. L'offre `{id}` doit exister et être `PUBLIEE`.
 - **201 Créé** : `CandidatureResponse`, `statut` = `RECUE`.
-- **400 Entrée invalide** : `message` absent ou vide — appliqué une fois la validation Bean disponible.
+- **400 Entrée invalide** : `message` absent ou vide (`IllegalArgumentException`).
 - **401 Non authentifié** : token absent, expiré ou invalide.
-- **403 Mauvais rôle** : appelant non CONSULTANT.
-- **404 Ressource absente** : offre `{id}` introuvable.
-- **409 Conflit** : offre non `PUBLIEE` (`RegleMetierException`) ou candidature déjà existante pour ce couple offre/consultant (`ConflitException`).
+- **403 Mauvais rôle** : appelant non CONSULTANT (`AccesInterditException`).
+- **404 Ressource absente** : offre `{id}` introuvable (`RessourceIntrouvableException`).
+- **409 Conflit** : offre non `PUBLIEE` ou candidature déjà existante pour ce couple offre/consultant (`ConflitMetierException`).
 
 ### Exemple de requête
 
@@ -119,7 +120,7 @@ RETENUE et REFUSEE sont des états finaux. Toute transition hors tableau → 409
 - **200 Succès** : liste de `CandidatureResponse` (liste vide si aucune candidature, pas de 404).
 - **400 Entrée invalide** : paramètre de filtre/pagination invalide, si introduit ultérieurement.
 - **401 Non authentifié** : token absent, expiré ou invalide.
-- **403 Mauvais rôle** : appelant GESTIONNAIRE ou tout rôle non prévu pour cet endpoint.
+- **403 Mauvais rôle** : appelant GESTIONNAIRE ou tout rôle non prévu pour cet endpoint (`AccesInterditException`).
 - **404 Ressource absente** : non applicable.
 - **409 Conflit** : non applicable.
 
@@ -130,11 +131,11 @@ RETENUE et REFUSEE sont des états finaux. Toute transition hors tableau → 409
 - **Rôle requis** : ENTREPRISE.
 - **Contrôle de propriété** : la candidature `{id}` doit appartenir à une offre dont l'entreprise propriétaire est celle du token.
 - **200 Succès** : `CandidatureResponse` avec le nouveau statut.
-- **400 Entrée invalide** : `statut` absent ou hors énumération — appliqué une fois la validation Bean disponible.
+- **400 Entrée invalide** : `statut` absent ou hors énumération (`IllegalArgumentException`).
 - **401 Non authentifié** : token absent, expiré ou invalide.
-- **403 Mauvais rôle ou pas propriétaire** : appelant non ENTREPRISE, ou entreprise différente de celle de l'offre liée.
-- **404 Ressource absente** : candidature `{id}` introuvable.
-- **409 Conflit** : transition interdite par `StatutCandidature.peutPasserA` (`RegleMetierException`), ex. `RETENUE` → `REFUSEE`.
+- **403 Mauvais rôle ou pas propriétaire** : appelant non ENTREPRISE, ou entreprise différente de celle de l'offre liée (`AccesInterditException`).
+- **404 Ressource absente** : candidature `{id}` introuvable (`RessourceIntrouvableException`).
+- **409 Conflit** : transition interdite par `StatutCandidature.peutPasserA` (`ConflitMetierException`), ex. `RETENUE` → `REFUSEE` ; ou offre liée qui n'est plus `PUBLIEE` (`ConflitMetierException`).
 
 ### Exemple de requête
 
@@ -163,7 +164,6 @@ RETENUE et REFUSEE sont des états finaux. Toute transition hors tableau → 409
 
 ## Dépendances
 
-Ce document fixe le contrat des endpoints et des DTO. Les éléments suivants restent hors de cette PR et bloquent l'écriture des mappers et des contrôleurs :
+PFD-58 (`Utilisateur`, `id`/`email`) et le ticket socle HTTP/JWT sont maintenant intégrés dans develop ; ce ne sont plus des blocages.
 
-- **PFD-58 (Carine — `Utilisateur`)** : `Consultant` hérite de `Utilisateur`, qui est actuellement une classe vide sans `id` ni `email`. `ConsultantMapper.toResponse` et `CandidatureMapper.toResponse` ont besoin de `consultant.getId()` et `consultant.getEmail()`, qui n'existent pas encore. Ces deux mappers sont reportés jusqu'à la fusion de PFD-58 dans develop.
-- **Ticket socle HTTP/JWT** : `rest` n'a aujourd'hui aucune dépendance `spring-boot-starter-web` ni `spring-boot-starter-validation`, et `bootstrap` démarre avec `spring.main.web-application-type=none`. Les contrôleurs, la validation des DTO request et la sécurité JWT (authentification, extraction du rôle et de l'identité de l'appelant) dépendent de ce socle, non encore intégré.
+`ConsultantService` et `CandidatureService` sont implémentés et couverts par leurs tests d'exercice (`ConsultantServiceExerciceTest`, `CandidatureServiceExerciceTest`). Restent à faire : les contrôleurs REST, les mappers de réponse (`ConsultantResponse`, `CandidatureResponse`) et les tests HTTP de chaque endpoint.
