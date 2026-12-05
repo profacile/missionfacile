@@ -13,12 +13,14 @@
   <packaging>pom</packaging>
   <name>MissionFacile — PROFACILE SRL</name>
   <properties>
+    <exercices.exclus>exercice-services</exercices.exclus>
     <java.version>25</java.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>
   <modules><module>domain</module><module>rest</module><module>bootstrap</module></modules>
   <build>
     <plugins>
+      <plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><configuration><excludedGroups>${exercices.exclus}</excludedGroups></configuration></plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-enforcer-plugin</artifactId>
@@ -38,4 +40,5 @@
       </plugin>
     </plugins>
   </build>
+  <profiles><profile><id>exercices-services</id><properties><exercices.exclus/></properties><build><plugins><plugin><groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId><configuration><reportsDirectory>${project.build.directory}/surefire-exercices</reportsDirectory></configuration></plugin></plugins></build></profile></profiles>
 </project>

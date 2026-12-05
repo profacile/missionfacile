@@ -1,0 +1,30 @@
+name: Exercices services
+on:
+  workflow_dispatch:
+    inputs:
+      tests:
+        description: Classe de test (exemple LotServiceExerciceTest), ou *ServiceExerciceTest
+        required: true
+        default: '*ServiceExerciceTest'
+permissions:
+  contents: read
+jobs:
+  contrats:
+    name: Contrats métier à implémenter
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - name: Exécuter les contrats sélectionnés
+        env:
+          EXERCICE: ${{ inputs.tests }}
+        run: sh mvnw -B -ntp -Pexercices-services -pl domain test "-Dtest=$EXERCICE"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: contrats-services
+          path: domain/target/surefire-exercices/
