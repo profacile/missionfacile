@@ -14,7 +14,7 @@ Durée prévue d'une semaine. L'étudiant crée sa branche feature/<prenom>-jpa 
 
 ## Règles communes du mapping
 
-Les classes sont dans domain/model, les repositories dans domain/repository, les services dans domain/service. Les DTO request et response sont réservés au module rest.
+Les classes sont dans domain/model, les repositories dans domain/repository, les services dans domain/service. Les DTO d’entrée HTTP sont dans rest.dto.request ; les DTO de réponse restent dans rest.
 
 Chaque classe persistante reçoit @Entity et @Table avec le nom SQL indiqué. Les champs sont privés. Les accesseurs publics suivent getChamp et setChamp. Prévoir un constructeur sans argument public ou protégé pour JPA.
 

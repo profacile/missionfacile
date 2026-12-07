@@ -1,0 +1,25 @@
+package be.profacile.missionfacile.rest.error;
+
+import be.profacile.missionfacile.domain.exception.*;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.*;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+
+@RestControllerAdvice
+public class ApiExceptionHandler {
+    @ExceptionHandler(RessourceIntrouvableException.class)
+    public ProblemDetail absent(RessourceIntrouvableException e) { return problem(404, e.getMessage()); }
+    @ExceptionHandler(AccesInterditException.class)
+    public ProblemDetail interdit(AccesInterditException e) { return problem(403, e.getMessage()); }
+    @ExceptionHandler(ConflitMetierException.class)
+    public ProblemDetail conflit(ConflitMetierException e) { return problem(409, e.getMessage()); }
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ProblemDetail integrite(DataIntegrityViolationException e) { return problem(409, "Conflit avec les données existantes"); }
+    @ExceptionHandler({MethodArgumentNotValidException.class, HttpMessageNotReadableException.class,
+        MethodArgumentTypeMismatchException.class, IllegalArgumentException.class})
+    public ProblemDetail invalide(Exception e) { return problem(400, "Requête invalide : vérifier les champs et leur format"); }
+    private ProblemDetail problem(int status, String detail) { return ProblemDetail.forStatusAndDetail(HttpStatus.valueOf(status), detail); }
+}
