@@ -16,24 +16,24 @@ Document de suivi de la recette du sprint 3. Mis à jour au fil des livraisons.
 | `POST /api/offres/{id}/candidatures` | PFD-81 | Bernard | PR #5, en attente de relecture |
 | `GET /api/candidatures` | PFD-81 | Bernard | PR #5, en attente de relecture |
 | `PATCH /api/candidatures/{id}/statut` | PFD-81 | Bernard | PR #5, en attente de relecture |
-| `POST /api/offres` (chemin non confirmé) | à compléter | à compléter | TODO |
-| `POST /api/offres/{id}/soumission` (chemin non confirmé) | à compléter | à compléter | TODO |
-| `GET /api/offres` (chemin non confirmé) | à compléter | à compléter | TODO |
-| `GET /api/offres/{id}` (chemin non confirmé) | à compléter | à compléter | TODO |
-| `GET /api/competences` (chemin non confirmé) | à compléter | à compléter | TODO |
+| `POST /api/offres` | à compléter | Amandine | TODO |
+| `POST /api/offres/{id}/soumission` | à compléter | Amandine | TODO |
+| `GET /api/offres` | à compléter | Amandine | TODO |
+| `GET /api/offres/{id}` | à compléter | Amandine | TODO |
+| `GET /api/competences` | à compléter | Amandine | TODO |
 | `GET /api/utilisateurs/me` (chemin non confirmé) | à compléter | à compléter | TODO |
 
 ## 2. Scénario de bout en bout
 
-Chaque requête des étapes 1 à 8 porte le jeton de son acteur : `Authorization: Bearer <jeton>`. Aucun jeton n'est enregistré dans le dépôt.
+Les requêtes des étapes 1 à 3 et 5 à 8 portent le jeton de leur acteur : `Authorization: Bearer <jeton>`. L'étape 4 (catalogue) sera publique une fois la sécurité adaptée. Aucun jeton n'est enregistré dans le dépôt.
 
 | Étape | Acteur | Requête | Code attendu | État actuel |
 | --- | --- | --- | --- | --- |
 | 0. Préparer les comptes et les compétences | Équipe | Aucune requête : données à insérer en base | Sans objet | Pas d'endpoint, méthode à définir (PFD-94) |
-| 1. Créer une offre | Entreprise | `POST /api/offres` (chemin non confirmé) | 201, offre `BROUILLON` (code à confirmer) | TODO |
-| 2. Soumettre l'offre | Entreprise | `POST /api/offres/{offreId}/soumission` (chemin non confirmé) | 200, offre `EN_VALIDATION` (code à confirmer) | TODO |
+| 1. Créer une offre | Entreprise | `POST /api/offres` | 201, offre `BROUILLON` (code à confirmer) | TODO |
+| 2. Soumettre l'offre | Entreprise | `POST /api/offres/{offreId}/soumission` | 200, offre `EN_VALIDATION` (code à confirmer) | TODO |
 | 3. Valider l'offre | Gestionnaire | `POST /api/offres/{offreId}/validation` | 200, offre `PUBLIEE` | Dans `develop` |
-| 4. Consulter les offres publiées (facultatif) | Consultant | `GET /api/offres` (chemin non confirmé) | 200 (code à confirmer) | TODO |
+| 4. Consulter les offres publiées (facultatif) | Consultant | `GET /api/offres` | 200 (code à confirmer) | TODO |
 | 5. Postuler | Consultant | `POST /api/offres/{offreId}/candidatures` | 201, candidature `RECUE` | PR #5 |
 | 6. Voir les candidatures reçues | Entreprise | `GET /api/candidatures` | 200 | PR #5 |
 | 7. Présélectionner | Entreprise | `PATCH /api/candidatures/{candidatureId}/statut` | 200, `PRESELECTIONNEE` | PR #5 |
@@ -124,11 +124,9 @@ Livrables attendus le 18 décembre : collection de requêtes HTTP commune, scén
 - [ ] Coordination : collection HTTP commune, scénario, README
 - [ ] Explication préparée pour la démo
 
-### Amandine - ticket à compléter
+### Amandine - compétences et cycle de création des offres
 
-La répartition des endpoints Offre, Compétence et Utilisateur est à confirmer.
-
-- [ ] Endpoints attribués : à compléter
+- [ ] Endpoints : `GET /api/competences`, `POST /api/offres`, `GET /api/offres`, `GET /api/offres/{id}`, `POST /api/offres/{id}/soumission`
 - [ ] Tests HTTP : à écrire
 - [ ] Exemple `.http` : à écrire
 - [ ] Explication préparée pour la démo
@@ -139,7 +137,7 @@ La répartition des endpoints Offre, Compétence et Utilisateur est à confirmer
 | --- | --- | --- |
 | Jetons (PFD-94) | Aucun login ni serveur d'émission de jetons | Comment obtenir un jeton pour la recette et la démo ? |
 | Tables (PFD-94) | Aucune migration ; l'application vérifie seulement le schéma (`ddl-auto=validate`) | Qui crée les tables et les données de départ, et comment ? |
-| Chemins Offre, Compétence, Utilisateur | Seules les méthodes de service sont définies | Quels chemins, quels codes de succès, quel responsable ? |
-| Catalogue | Prévu pour un visiteur, mais tout `/api/**` exige un jeton | Catalogue public ou protégé ? |
+| Endpoint Utilisateur (`GET /api/utilisateurs/me`) | Seule la méthode de service est définie | Quel chemin et quel responsable ? |
+| Catalogue | Confirmé public (ticket d'Amandine), mais tout `/api/**` exige un jeton | Qui adapte `ApiSecurityConfiguration` pour autoriser `GET /api/offres` et `GET /api/offres/{id}` sans jeton ? |
 | Erreurs 401 | Elles viennent de Spring Security et ne suivent pas le format `application/problem+json` des erreurs métier | Faut-il les aligner ? |
 | Erreurs 500 | `Offre` lève `IllegalStateException` sur une transition interdite, et `ApiExceptionHandler` ne la traite pas | Les services vérifient-ils l'état avant (réponse 409), ou le gestionnaire d'erreurs traite-t-il cette exception ? |
