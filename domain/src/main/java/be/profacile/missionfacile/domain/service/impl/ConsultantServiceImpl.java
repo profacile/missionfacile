@@ -1,10 +1,16 @@
 package be.profacile.missionfacile.domain.service.impl;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.Set;
+import be.profacile.missionfacile.domain.model.Competence;
 import be.profacile.missionfacile.domain.model.Consultant;
 import be.profacile.missionfacile.domain.service.ConsultantService;
 import be.profacile.missionfacile.domain.repository.ConsultantRepository;
 import be.profacile.missionfacile.domain.repository.CompetenceRepository;
+import be.profacile.missionfacile.domain.exception.AccesInterditException;
+import be.profacile.missionfacile.domain.exception.RessourceIntrouvableException;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Exercice : remplacer les TODO par le comportement des scénarios UML. */
@@ -23,11 +29,8 @@ public class ConsultantServiceImpl implements ConsultantService {
     // UML : UC consulter son profil consultant.
     @Override
     public Consultant consulterMonProfil(String emailAuthentifie) {
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Charger consultants.findByEmail(emailAuthentifie), issu du principal et jamais d’un paramètre public libre.
-        // TODO 3. Refuser si ce compte n’est pas consultant ; retourner uniquement son profil au mapper dédié.
-        // TODO 4. Exclure hash et données des autres comptes dans le DTO et les logs.
-        throw new UnsupportedOperationException("ConsultantService.consulterMonProfil à implémenter");
+        return consultants.findByEmail(emailAuthentifie)
+            .orElseThrow(() -> new AccesInterditException("Compte consultant requis"));
     }
 
     // Contrat de référence : ConsultantServiceExerciceTest (-Pexercices-services).
@@ -35,12 +38,34 @@ public class ConsultantServiceImpl implements ConsultantService {
     @Override
     @Transactional
     public Consultant modifierMonProfil(Consultant donnees, Set<Long> competenceIds, String emailAuthentifie) {
-        // TODO : donnees vient du mapper REST ; vérifier ses champs métier. Les relations sont chargées via les identifiants séparés, jamais acceptées aveuglément.
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Réutiliser consulterMonProfil ; valider donnees et les champs non nuls (PATCH).
-        // TODO 3. Contrôler nom/prénom, TJM non négatif et disponibilité renseignée si modifiée ; ne pas modifier email ou motDePasse ici.
-        // TODO 4. Si competenceIds est non nul, charger chaque compétence ; refuser une référence absente avant toute mutation.
-        // TODO 5. Mettre à jour uniquement les champs autorisés ; sauvegarder puis retourner le profil à mapper.
-        throw new UnsupportedOperationException("ConsultantService.modifierMonProfil à implémenter");
+        Consultant consultant = consulterMonProfil(emailAuthentifie);
+        if (donnees == null) throw new IllegalArgumentException("Modifications requises");
+        String nom = normaliser(donnees.getNom());
+        String prenom = normaliser(donnees.getPrenom());
+        BigDecimal tjm = donnees.getTjm();
+        if (tjm != null && tjm.signum() < 0) {
+            throw new IllegalArgumentException("Le TJM ne peut pas être négatif");
+        }
+        LocalDate disponibleLe = donnees.getDisponibleLe();
+        Set<Competence> competencesChargees = null;
+        if (competenceIds != null) {
+            competencesChargees = new HashSet<>();
+            for (Long competenceId : competenceIds) {
+                competencesChargees.add(competences.findById(competenceId)
+                    .orElseThrow(() -> new RessourceIntrouvableException("Compétence introuvable : " + competenceId)));
+            }
+        }
+        if (nom != null) consultant.setNom(nom);
+        if (prenom != null) consultant.setPrenom(prenom);
+        if (tjm != null) consultant.setTjm(tjm);
+        if (disponibleLe != null) consultant.setDisponibleLe(disponibleLe);
+        if (competencesChargees != null) consultant.setCompetences(competencesChargees);
+        return consultants.saveAndFlush(consultant);
+    }
+
+    private static String normaliser(String valeur) {
+        if (valeur == null) return null;
+        if (valeur.isBlank()) throw new IllegalArgumentException("Champ vide");
+        return valeur.strip();
     }
 }
