@@ -16,14 +16,18 @@ Document de suivi de la recette du sprint 3. Mis à jour au fil des livraisons.
 | `POST /api/offres/{id}/candidatures` | PFD-81 | Bernard | PR #5, en attente de relecture |
 | `GET /api/candidatures` | PFD-81 | Bernard | PR #5, en attente de relecture |
 | `PATCH /api/candidatures/{id}/statut` | PFD-81 | Bernard | PR #5, en attente de relecture |
-| `POST /api/offres` | à compléter | Amandine | TODO |
-| `POST /api/offres/{id}/soumission` | à compléter | Amandine | TODO |
-| `GET /api/offres` | à compléter | Amandine | TODO |
-| `GET /api/offres/{id}` | à compléter | Amandine | TODO |
-| `GET /api/competences` | à compléter | Amandine | TODO |
+| `POST /api/offres` | PFD-80 | Amandine | TODO |
+| `POST /api/offres/{id}/soumission` | PFD-80 | Amandine | TODO |
+| `GET /api/offres` | PFD-80 | Amandine | TODO |
+| `GET /api/offres/{id}` | PFD-80 | Amandine | TODO |
+| `GET /api/competences` | PFD-80 | Amandine | TODO |
 | `GET /api/utilisateurs/me` (chemin non confirmé) | à compléter | à compléter | TODO |
 
-## 2. Scénario de bout en bout
+## 2. Méthode de recette
+
+La recette se fait d'abord par des tests HTTP automatisés : base H2, JWT signés en mémoire, sur le modèle de `Pfd79ApiTest`. La collection HTTP manuelle viendra quand PFD-94 sera livré.
+
+## 3. Scénario de bout en bout
 
 Les requêtes des étapes 1 à 3 et 5 à 8 portent le jeton de leur acteur : `Authorization: Bearer <jeton>`. L'étape 4 (catalogue) sera publique une fois la sécurité adaptée. Aucun jeton n'est enregistré dans le dépôt.
 
@@ -72,7 +76,7 @@ Corps des requêtes (données fictives) :
 
 Solution de repli si les étapes 1 et 2 ne sont pas prêtes : insérer en base une offre `EN_VALIDATION` et commencer à l'étape 3.
 
-Refus à montrer aussi :
+Les refus à couvrir sont au minimum : non connecté (401), mauvais propriétaire (403), transition d'état interdite (409). Exemples à montrer :
 
 | Cas | Code attendu |
 | --- | --- |
@@ -83,7 +87,7 @@ Refus à montrer aussi :
 | Le consultant postule deux fois à la même offre | 409 |
 | Passage direct de `RECUE` à `RETENUE` | 409 |
 
-## 3. Comptes fictifs
+## 4. Comptes fictifs
 
 Ces comptes sont prévus mais pas encore créés. L'email du compte doit être placé dans le champ `sub` du jeton.
 
@@ -96,7 +100,7 @@ Ces comptes sont prévus mais pas encore créés. L'email du compte doit être p
 
 Aucun mot de passe réel. La colonne `mot_de_passe` est obligatoire : y mettre la valeur `HASH_FICTIF_NON_UTILISABLE`.
 
-## 4. Calendrier
+## 5. Calendrier
 
 | Date | Jalon |
 | --- | --- |
@@ -106,7 +110,7 @@ Aucun mot de passe réel. La colonne `mot_de_passe` est obligatoire : y mettre l
 
 Livrables attendus le 18 décembre : collection de requêtes HTTP commune, scénario de bout en bout, `mvnw verify` vert, README avec le démarrage et les comptes fictifs, erreurs cohérentes, démo.
 
-## 5. Liste de vérification par membre
+## 6. Liste de vérification par membre
 
 ### Carine - explication de l'exemple PFD-79
 
@@ -131,13 +135,13 @@ Livrables attendus le 18 décembre : collection de requêtes HTTP commune, scén
 - [ ] Exemple `.http` : à écrire
 - [ ] Explication préparée pour la démo
 
-## 6. Points ouverts à trancher avec le responsable
+## 7. Points ouverts à trancher avec le responsable
 
 | Point | Problème | Question |
 | --- | --- | --- |
-| Jetons (PFD-94) | Aucun login ni serveur d'émission de jetons | Comment obtenir un jeton pour la recette et la démo ? |
-| Tables (PFD-94) | Aucune migration ; l'application vérifie seulement le schéma (`ddl-auto=validate`) | Qui crée les tables et les données de départ, et comment ? |
-| Endpoint Utilisateur (`GET /api/utilisateurs/me`) | Seule la méthode de service est définie | Quel chemin et quel responsable ? |
-| Catalogue | Confirmé public (ticket d'Amandine), mais tout `/api/**` exige un jeton | Qui adapte `ApiSecurityConfiguration` pour autoriser `GET /api/offres` et `GET /api/offres/{id}` sans jeton ? |
+| Jetons (PFD-94) | Aucun login ni serveur d'émission de jetons. PFD-94 est pris en charge par le responsable, avec Bernard en binôme de validation | Le login, les comptes fictifs et le profil de démonstration restent à fournir : à quelle date ? |
+| Tables (PFD-94) | Aucune migration ; l'application vérifie seulement le schéma (`ddl-auto=validate`). PFD-94 est pris en charge par le responsable, avec Bernard en binôme de validation | Les tables, les comptes fictifs et le profil de démonstration restent à fournir : à quelle date ? |
+| Endpoint Utilisateur (`GET /api/utilisateurs/me`) | Seule la méthode de service est définie. La résolution du compte connecté (`UtilisateurService`) est à coordonner avec PFD-94 | Quel chemin et quel responsable ? |
+| Catalogue | Confirmé public par le responsable (ticket d'Amandine). Seuls `GET /api/offres` et `GET /api/offres/{id}` seront ouverts sans jeton ; toutes les autres actions restent protégées. Aujourd'hui, tout `/api/**` exige un jeton | Qui adapte `ApiSecurityConfiguration` pour autoriser `GET /api/offres` et `GET /api/offres/{id}` sans jeton ? |
 | Erreurs 401 | Elles viennent de Spring Security et ne suivent pas le format `application/problem+json` des erreurs métier | Faut-il les aligner ? |
 | Erreurs 500 | `Offre` lève `IllegalStateException` sur une transition interdite, et `ApiExceptionHandler` ne la traite pas | Les services vérifient-ils l'état avant (réponse 409), ou le gestionnaire d'erreurs traite-t-il cette exception ? |
