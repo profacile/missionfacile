@@ -1,0 +1,58 @@
+@baseUrl = http://localhost:8080
+@offreId = 1
+@javaId = 1
+# Renseigner les jetons dans votre client HTTP, jamais dans un fichier commité.
+@entrepriseToken = REMPLACER_LOCALEMENT
+@autreEntrepriseToken = REMPLACER_LOCALEMENT
+
+### Référentiel des compétences (public) : 200
+GET {{baseUrl}}/api/competences
+
+### Recherche exacte, sans tenir compte de la casse : 200 (liste vide si aucune correspondance)
+GET {{baseUrl}}/api/competences?libelle=java
+
+### Créer une offre : 201, statut BROUILLON, Location /api/offres/{id}
+POST {{baseUrl}}/api/offres
+Authorization: Bearer {{entrepriseToken}}
+Content-Type: application/json
+
+{"titre": "Mission Java fictive", "description": "Backend Spring Boot", "lieu": "Bruxelles",
+  "dureeJours": 20, "tjmMax": 600.00, "competenceIds": [{{javaId}}]}
+
+### Entrée invalide (durée nulle, TJM négatif) : 400
+POST {{baseUrl}}/api/offres
+Authorization: Bearer {{entrepriseToken}}
+Content-Type: application/json
+
+{"titre": "Mission", "description": "D", "lieu": "Remote", "dureeJours": 0, "tjmMax": -1, "competenceIds": [{{javaId}}]}
+
+### Compétence inexistante : 404
+POST {{baseUrl}}/api/offres
+Authorization: Bearer {{entrepriseToken}}
+Content-Type: application/json
+
+{"titre": "Mission", "description": "D", "lieu": "Remote", "dureeJours": 5, "tjmMax": 500, "competenceIds": [999999]}
+
+### Statut imposé par le client : 400 (propriété inconnue)
+POST {{baseUrl}}/api/offres
+Authorization: Bearer {{entrepriseToken}}
+Content-Type: application/json
+
+{"titre": "Mission", "description": "D", "lieu": "Remote", "dureeJours": 5, "tjmMax": 500, "competenceIds": [{{javaId}}], "statut": "PUBLIEE"}
+
+### Soumettre au gestionnaire : 200 EN_VALIDATION ; rejouer : 409
+POST {{baseUrl}}/api/offres/{{offreId}}/soumission
+Authorization: Bearer {{entrepriseToken}}
+
+### Soumettre l'offre d'une autre entreprise : 403
+POST {{baseUrl}}/api/offres/{{offreId}}/soumission
+Authorization: Bearer {{autreEntrepriseToken}}
+
+### Catalogue public, offres PUBLIEE uniquement : 200
+GET {{baseUrl}}/api/offres
+
+### Détail public : 200 si PUBLIEE, sinon 404
+GET {{baseUrl}}/api/offres/{{offreId}}
+
+### Sans authentification : 401
+POST {{baseUrl}}/api/offres/{{offreId}}/soumission
