@@ -1,14 +1,22 @@
 package be.profacile.missionfacile.domain.service.impl;
 
 import be.profacile.missionfacile.domain.model.Consultant;
+import be.profacile.missionfacile.domain.model.Entreprise;
 import be.profacile.missionfacile.domain.model.Candidature;
+import be.profacile.missionfacile.domain.model.Offre;
 import be.profacile.missionfacile.domain.model.StatutCandidature;
+import be.profacile.missionfacile.domain.model.StatutOffre;
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import be.profacile.missionfacile.domain.service.CandidatureService;
 import be.profacile.missionfacile.domain.repository.CandidatureRepository;
 import be.profacile.missionfacile.domain.repository.ConsultantRepository;
 import be.profacile.missionfacile.domain.repository.OffreRepository;
 import be.profacile.missionfacile.domain.repository.EntrepriseRepository;
+import be.profacile.missionfacile.domain.exception.AccesInterditException;
+import be.profacile.missionfacile.domain.exception.RessourceIntrouvableException;
+import be.profacile.missionfacile.domain.exception.ConflitMetierException;
 import org.springframework.transaction.annotation.Transactional;
 
 /** Exercice : remplacer les TODO par le comportement des scénarios UML. */
@@ -32,25 +40,41 @@ public class CandidatureServiceImpl implements CandidatureService {
     @Override
     @Transactional
     public Candidature postuler(Long offreId, String message, String emailAuthentifie) {
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Résoudre le consultant connecté ; charger l’offre et exiger PUBLIEE.
-        // TODO 3. Valider le message requis ; contrôler l’absence de candidature pour le couple offre/consultant.
-        // TODO 4. Conserver la contrainte unique SQL pour les requêtes concurrentes ; prévoir un conflit 409 via le gestionnaire d’erreurs.
-        // TODO 5. Créer la candidature RECUE, date serveur, offre et consultant chargés ; aucun statut ou propriétaire libre.
-        // TODO 6. Sauvegarder dans une transaction et retourner la candidature à mapper.
-        throw new UnsupportedOperationException("CandidatureService.postuler à implémenter");
+        Consultant consultant = consultants.findByEmail(emailAuthentifie)
+            .orElseThrow(() -> new AccesInterditException("Compte consultant requis"));
+        Offre offre = offres.findById(offreId)
+            .orElseThrow(() -> new RessourceIntrouvableException("Offre introuvable : " + offreId));
+        if (offre.getStatut() != StatutOffre.PUBLIEE) {
+            throw new ConflitMetierException("Cette offre n'est pas ouverte aux candidatures");
+        }
+        if (message == null || message.isBlank()) {
+            throw new IllegalArgumentException("Un message de motivation est requis");
+        }
+        if (candidatures.existsByOffreIdAndConsultantId(offreId, consultant.getId())) {
+            throw new ConflitMetierException("Une candidature existe déjà pour cette offre");
+        }
+        Candidature candidature = new Candidature();
+        candidature.setOffre(offre);
+        candidature.setConsultant(consultant);
+        candidature.setMessage(message.strip());
+        candidature.setDateCandidature(LocalDateTime.now());
+        candidature.setStatut(StatutCandidature.RECUE);
+        return candidatures.saveAndFlush(candidature);
     }
 
     // Contrat de référence : CandidatureServiceExerciceTest (-Pexercices-services).
     // UML : UC suivi des candidatures / deux acteurs et périmètres.
     @Override
     public List<Candidature> rechercherAccessibles(String emailAuthentifie) {
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Identifier le type de compte avec les repositories : consultant ou entreprise ; refuser les autres rôles pour ce parcours.
-        // TODO 3. Consultant : rechercher uniquement ses candidatures ; entreprise : uniquement celles de ses offres.
-        // TODO 4. Ajouter les recherches filtrées nécessaires au repository avec tests ; ne pas charger toutes les candidatures en réponse.
-        // TODO 5. Retourner une liste vide si aucune correspondance ; DTO sans hash ni coordonnées privées inutiles.
-        throw new UnsupportedOperationException("CandidatureService.rechercherAccessibles à implémenter");
+        Optional<Consultant> consultant = consultants.findByEmail(emailAuthentifie);
+        if (consultant.isPresent()) {
+            return candidatures.findByConsultantId(consultant.get().getId());
+        }
+        Optional<Entreprise> entreprise = entreprises.findByEmail(emailAuthentifie);
+        if (entreprise.isPresent()) {
+            return candidatures.findByOffreEntrepriseId(entreprise.get().getId());
+        }
+        throw new AccesInterditException("Compte consultant ou entreprise requis");
     }
 
     // Contrat de référence : CandidatureServiceExerciceTest (-Pexercices-services).
@@ -58,13 +82,23 @@ public class CandidatureServiceImpl implements CandidatureService {
     @Override
     @Transactional
     public Candidature changerStatut(Long id, StatutCandidature cible, String emailAuthentifie) {
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Résoudre l’entreprise connectée ; charger la candidature et vérifier que son offre appartient à cette entreprise.
-        // TODO 3. Valider cible non nulle et formaliser dans les tests la table des transitions avant de coder.
-        // TODO 4. Contrat pédagogique : RECUE → PRESELECTIONNEE ou REFUSEE ; PRESELECTIONNEE → RETENUE ou REFUSEE ; RETENUE/REFUSEE terminaux. Confronter au diagramme fourni.
-        // TODO 5. Refuser toute transition absente et toute décision sur offre non PUBLIEE ; protéger la décision concurrente.
-        // TODO 6. Ne pas refuser automatiquement les autres candidats ni changer l’offre à POURVUE : automatisme à confirmer avec l’encadrant.
-        // TODO 7. Appliquer la transition autorisée, sauvegarder et retourner la candidature.
-        throw new UnsupportedOperationException("CandidatureService.changerStatut à implémenter");
+        Entreprise entreprise = entreprises.findByEmail(emailAuthentifie)
+            .orElseThrow(() -> new AccesInterditException("Compte entreprise requis"));
+        Candidature candidature = candidatures.findById(id)
+            .orElseThrow(() -> new RessourceIntrouvableException("Candidature introuvable : " + id));
+        if (!candidature.getOffre().getEntreprise().getId().equals(entreprise.getId())) {
+            throw new AccesInterditException("Cette candidature appartient à une autre entreprise");
+        }
+        if (candidature.getOffre().getStatut() != StatutOffre.PUBLIEE) {
+            throw new ConflitMetierException("Cette offre n'est plus ouverte aux décisions");
+        }
+        if (cible == null) {
+            throw new IllegalArgumentException("Statut cible requis");
+        }
+        if (!candidature.getStatut().peutPasserA(cible)) {
+            throw new ConflitMetierException("Transition de statut interdite : " + candidature.getStatut() + " vers " + cible);
+        }
+        candidature.setStatut(cible);
+        return candidatures.saveAndFlush(candidature);
     }
 }
