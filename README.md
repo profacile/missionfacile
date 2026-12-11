@@ -1,73 +1,37 @@
-# MissionFacile
+# MissionFacile — PROFACILE SRL
 
-Base pédagogique PROFACILE SRL pour Carine, Amandine et Bernard. Java 25, Spring Boot 4.1.2 et Maven Wrapper 3.9.16.
+Backend pédagogique Java 25, Spring Boot et Maven Wrapper. Entités JPA, repositories, interfaces de services et implémentations transactionnelles sont corrigés. Les DTO et mappers HTTP sont dans `rest`, les services dans `domain`.
 
-## Exemple corrigé du sprint 3 — PFD-79
-
-Lire [le guide de l’exemple complet](docs/exemple-PFD-79.md) : profil entreprise, validation d’une offre, services transactionnels, DTO, mappers, contrôleurs REST et tests avec JWT signés et base H2. Les requêtes reproductibles sont dans [ce fichier HTTP](docs/exemple-PFD-79.http).
-
-Sur cette branche, les prérequis JPA de Carine sont complétés. `bootstrap` démarre une API HTTP sécurisée ; les tests disposent de leur configuration autonome. Pour démarrer hors des tests, suivre les variables de base de données et d’émetteur JWT décrites dans le guide. Le serveur d’émission des jetons et les migrations restent à intégrer avec le ticket socle PFD-94.
-
-## Structure
+Lire [le guide services, routes et tests du sprint 3](docs/services-sprint-3.md) pour les règles métier, les contrôleurs restants, les prérequis et les limites. [Analyse JPA et UML du sprint 2](docs/sprint-2.md).
 
 ```text
-domain/
-  model/           entités et énumérations JPA
-  repository/      interfaces Spring Data
-  service/         services métier, dont l’exemple PFD-79
-  src/test/java/   RepositoryTest et infrastructure de test fournie
-rest/
-  dto/request/     DTO d'entrée validés
-  dto/response/    DTO de sortie sans secrets
-  mapper/          conversion explicite entre HTTP et domaine
-  controller/      endpoints REST
-bootstrap/         démarrage HTTP, JPA et validation JWT
-docs/sprint-2.md    consignes par étudiant et contrat des champs
+domain/model             entités et énumérations JPA
+domain/repository        interactions DB Spring Data
+domain/service           interfaces métier
+domain/service/impl      services transactionnels complets
+rest/dto/request         entrées HTTP validées
+rest/dto/response        sorties explicites sans entités JPA
+rest/mapper              conversions DTO / entité
+rest/controller          contrôleurs métier à compléter
+bootstrap                démarrage HTTP, JWT et adaptateurs techniques
 ```
 
-Les packages Java sont sous be.profacile.missionfacile. L'organisation suit la base JPA validée pour PharmaShare. Le module bootstrap dépend de rest, qui dépend de domain.
+## Vérifier
 
-## Travail en équipe
-
-main conserve la base fournie. develop démarre sur le même commit. Chaque étudiant crée feature/<prenom>-jpa depuis develop puis ouvre sa pull request vers develop. Le dirigeant relit les contributions avant fusion.
-
-- Carine complète Utilisateur, Entreprise, Gestionnaire et leurs repositories.
-- Amandine complète Offre, Competence, StatutOffre et les repositories associés.
-- Bernard complète Consultant, Candidature, StatutCandidature et les repositories associés.
-
-Consulter [les consignes détaillées](docs/sprint-2.md) avant de coder. Les tests JPA inspectent les champs et annotations à l'exécution, puis utilisent Hibernate, Spring Data JPA et H2 pour vérifier la sauvegarde, la relecture et les recherches. L’exemple du sprint 3 ajoute les tests de services, de mapping et d’API sécurisée.
-
-## Démarrer
-
-Installer un JDK 25, définir JAVA_HOME et importer le pom.xml racine dans IntelliJ.
+Installer JDK 25 et définir `JAVA_HOME`, puis :
 
 ```powershell
-.\mvnw.cmd --version
-.\mvnw.cmd clean test-compile
-.\mvnw.cmd -pl domain test -Dtest=EntrepriseRepositoryTest
-.\mvnw.cmd verify
+.\mvnw.cmd clean install
 ```
 
-Sous Linux et macOS, utiliser sh mvnw. Le bouton Play sur les RepositoryTest est également utilisable.
+Tous les tests du socle et des services sont exécutés par défaut. Les anciens `*ExerciceTest` restent des contrats de régression actifs. Sous Linux/macOS : `sh mvnw clean install`.
 
-La compilation doit réussir. Les tests pédagogiques sont initialement rouges, puisque les champs et repositories sont à remplir. La CI distingue « Squelette technique », qui doit passer, des « Exercices métier », qui deviennent verts au fur et à mesure des livraisons. Les rapports JUnit sont conservés sept jours.
+## Continuer le sprint
 
-Les tests techniques seuls se lancent avec
+Brancher les contrôleurs restants sur les interfaces de services et les mappers, puis ajouter leur recette HTTP. Ne pas injecter les repositories dans un contrôleur ou un mapper. Les règles et transitions sont déjà vérifiées dans les services. Le [guide](docs/services-sprint-3.md) donne les signatures et routes attendues.
 
-```powershell
-.\mvnw.cmd -pl bootstrap -am test -Dtest=MissionFacileApplicationTest "-Dsurefire.failIfNoSpecifiedTests=false"
-```
+Pour lancer le serveur hors des tests, configurer un émetteur JWT réel (`JWT_ISSUER_URI`) et la base selon le guide. Les tests autonomes ne nécessitent aucune donnée ou clé réelle. La recette de déploiement et les intégrations externes restent distinctes des tests H2.
 
-Le bootstrap démarre désormais l’exemple HTTP sécurisé décrit plus haut. L’ancien backend consulting-service reste dans son dossier historique. Ce dépôt contient la base pédagogique issue des diagrammes transmis le 20 novembre 2026.
+Branche de correction : `profacile-correction`, PR vers `develop` à relire avant fusion.
 
-Les fichiers de tests et de configuration désignent profacile dans CODEOWNERS. Une protection bloquante des branches est à configurer dans les paramètres GitHub.
-
-## Périmètre
-
-Le sprint 2 portait sur les entités JPA, l’héritage JOINED, les associations, les énumérations et les repositories. Le sprint 3 ajoute les contrats de services et l’exemple PFD-79 ; les autres parcours restent à compléter suivant leurs TODO. Les données et identifiants de test sont fictifs.
-
-## Services du sprint 3
-
-Voir le [guide des interfaces et TODO liés à l’UML](docs/services-sprint-3.md). Les méthodes métier restent à compléter dans `domain.service.impl` ; les contrats sont dans `domain.service`.
-
-Les DTO et mappers sont dans `rest`. Lire [le guide services et tests](docs/services-sprint-3.md) : le build standard valide la référence ; `-Pexercices-services` active les contrats métier à faire passer avant de terminer son ticket.
+Les contrôleurs de Carine et Bernard sont conservés et testés. Voir [l’exemple PFD-79](docs/exemple-PFD-79.md).

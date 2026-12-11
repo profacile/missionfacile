@@ -1,19 +1,22 @@
 package be.profacile.missionfacile.domain.service;
 
-import be.profacile.missionfacile.domain.model.*;
-import java.time.*;
-import java.math.BigDecimal;
-import java.util.*;
+import static be.profacile.missionfacile.domain.support.ExerciceFixtures.*;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
-import be.profacile.missionfacile.domain.repository.*;
-import be.profacile.missionfacile.domain.exception.*;
-import be.profacile.missionfacile.domain.service.impl.*;
-import static be.profacile.missionfacile.domain.support.ExerciceFixtures.*;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.Tag;
 
-/** Contrat exécutable : lancer avec -Pexercices-services. Rouge tant que les TODO manquent. */
+import be.profacile.missionfacile.domain.exception.*;
+import be.profacile.missionfacile.domain.model.*;
+import be.profacile.missionfacile.domain.repository.*;
+import be.profacile.missionfacile.domain.service.impl.*;
+
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+
+import java.time.*;
+import java.util.*;
+
+/** Contrat de régression métier, exécuté dans le build standard. */
 @Tag("exercice-services")
 class UtilisateurServiceExerciceTest {
     private final UtilisateurRepository utilisateurs = mock(UtilisateurRepository.class);
@@ -21,13 +24,13 @@ class UtilisateurServiceExerciceTest {
 
     @Test
     void compteAbsentRefuse() {
-        assertThrows(AccesInterditException.class,()->service.consulterCompteConnecte(EMAIL));
+        assertThrows(AccesInterditException.class, () -> service.consulterCompteConnecte(EMAIL));
     }
 
     @Test
     void identiteChargeeDepuisEmailAuthentifie() {
-        var e=entreprise();
+        var e = entreprise();
         when(utilisateurs.findByEmail(EMAIL)).thenReturn(Optional.of(e));
-        assertSame(e,service.consulterCompteConnecte(EMAIL));
+        assertSame(e, service.consulterCompteConnecte(EMAIL));
     }
 }

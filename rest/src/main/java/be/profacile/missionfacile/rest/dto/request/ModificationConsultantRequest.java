@@ -1,9 +1,15 @@
 package be.profacile.missionfacile.rest.dto.request;
 
-import java.util.Set;
-import java.time.LocalDate;
+import jakarta.validation.constraints.*;
+
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Set;
 
 /** DTO HTTP d’entrée ; le mapper REST ne copie que les champs autorisés. */
-public record ModificationConsultantRequest(String nom, String prenom, BigDecimal tjm, LocalDate disponibleLe, Set<Long> competenceIds) {
-}
+public record ModificationConsultantRequest(
+        @Size(max = 80) @Pattern(regexp = "(?s).*\\S.*") String nom,
+        @Size(max = 80) @Pattern(regexp = "(?s).*\\S.*") String prenom,
+        @DecimalMin("0") @Digits(integer = 8, fraction = 2) BigDecimal tjm,
+        LocalDate disponibleLe,
+        Set<Long> competenceIds) {}
