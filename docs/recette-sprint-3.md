@@ -11,37 +11,39 @@ Document de suivi de la recette du sprint 3. Mis à jour au fil des livraisons.
 | `GET /api/entreprises/{id}` | PFD-79 | Responsable (exemple PFD-79) | Dans `develop` |
 | `PATCH /api/entreprises/{id}` | PFD-79 | Responsable (exemple PFD-79) | Dans `develop` |
 | `POST /api/offres/{id}/validation` | PFD-79 | Responsable (exemple PFD-79) | Dans `develop` |
-| `GET /api/consultants/me` | PFD-81 | Bernard | PR #5, en attente de relecture |
-| `PATCH /api/consultants/me` | PFD-81 | Bernard | PR #5, en attente de relecture |
-| `POST /api/offres/{id}/candidatures` | PFD-81 | Bernard | PR #5, en attente de relecture |
-| `GET /api/candidatures` | PFD-81 | Bernard | PR #5, en attente de relecture |
-| `PATCH /api/candidatures/{id}/statut` | PFD-81 | Bernard | PR #5, en attente de relecture |
-| `POST /api/offres` | PFD-80 | Amandine | TODO |
-| `POST /api/offres/{id}/soumission` | PFD-80 | Amandine | TODO |
-| `GET /api/offres` | PFD-80 | Amandine | TODO |
-| `GET /api/offres/{id}` | PFD-80 | Amandine | TODO |
-| `GET /api/competences` | PFD-80 | Amandine | TODO |
+| `GET /api/consultants/me` | PFD-81 | Bernard | Dans `develop` |
+| `PATCH /api/consultants/me` | PFD-81 | Bernard | Dans `develop` |
+| `POST /api/offres/{id}/candidatures` | PFD-81 | Bernard | Dans `develop` |
+| `GET /api/candidatures` | PFD-81 | Bernard | Dans `develop` |
+| `PATCH /api/candidatures/{id}/statut` | PFD-81 | Bernard | Dans `develop` |
+| `POST /api/offres` | PFD-80 | Amandine | PR ouverte, ajustements en cours |
+| `POST /api/offres/{id}/soumission` | PFD-80 | Amandine | PR ouverte, ajustements en cours |
+| `GET /api/offres` | PFD-80 | Amandine | PR ouverte, ajustements en cours |
+| `GET /api/offres/{id}` | PFD-80 | Amandine | PR ouverte, ajustements en cours |
+| `GET /api/competences` | PFD-80 | Amandine | PR ouverte, ajustements en cours |
 | `GET /api/utilisateurs/me` (chemin non confirmé) | à compléter | à compléter | TODO |
 
 ## 2. Méthode de recette
 
 La recette se fait d'abord par des tests HTTP automatisés : base H2, JWT signés en mémoire, sur le modèle de `Pfd79ApiTest`. La collection HTTP manuelle viendra quand PFD-94 sera livré.
 
+`RecetteSprint3ApiTest` couvre déjà les étapes 3 et 5 à 8 du scénario, avec les refus 401, 403 et 409. L'intégration avec la branche PFD-80 a été vérifiée en local : 49 tests HTTP verts.
+
 ## 3. Scénario de bout en bout
 
-Les requêtes des étapes 1 à 3 et 5 à 8 portent le jeton de leur acteur : `Authorization: Bearer <jeton>`. L'étape 4 (catalogue) sera publique une fois la sécurité adaptée. Aucun jeton n'est enregistré dans le dépôt.
+Les requêtes des étapes 1 à 3 et 5 à 8 portent le jeton de leur acteur : `Authorization: Bearer <jeton>`. L'étape 4 (catalogue) est publique, elle est faite par PFD-80. Aucun jeton n'est enregistré dans le dépôt.
 
 | Étape | Acteur | Requête | Code attendu | État actuel |
 | --- | --- | --- | --- | --- |
 | 0. Préparer les comptes et les compétences | Équipe | Aucune requête : données à insérer en base | Sans objet | Pas d'endpoint, méthode à définir (PFD-94) |
-| 1. Créer une offre | Entreprise | `POST /api/offres` | 201, offre `BROUILLON` (code à confirmer) | TODO |
-| 2. Soumettre l'offre | Entreprise | `POST /api/offres/{offreId}/soumission` | 200, offre `EN_VALIDATION` (code à confirmer) | TODO |
+| 1. Créer une offre | Entreprise | `POST /api/offres` | 201, offre `BROUILLON` (code à confirmer) | PR PFD-80 |
+| 2. Soumettre l'offre | Entreprise | `POST /api/offres/{offreId}/soumission` | 200, offre `EN_VALIDATION` (code à confirmer) | PR PFD-80 |
 | 3. Valider l'offre | Gestionnaire | `POST /api/offres/{offreId}/validation` | 200, offre `PUBLIEE` | Dans `develop` |
-| 4. Consulter les offres publiées (facultatif) | Consultant | `GET /api/offres` | 200 (code à confirmer) | TODO |
-| 5. Postuler | Consultant | `POST /api/offres/{offreId}/candidatures` | 201, candidature `RECUE` | PR #5 |
-| 6. Voir les candidatures reçues | Entreprise | `GET /api/candidatures` | 200 | PR #5 |
-| 7. Présélectionner | Entreprise | `PATCH /api/candidatures/{candidatureId}/statut` | 200, `PRESELECTIONNEE` | PR #5 |
-| 8. Retenir | Entreprise | `PATCH /api/candidatures/{candidatureId}/statut` | 200, `RETENUE` | PR #5 |
+| 4. Consulter les offres publiées (facultatif) | Consultant | `GET /api/offres` | 200 (code à confirmer) | PR PFD-80 |
+| 5. Postuler | Consultant | `POST /api/offres/{offreId}/candidatures` | 201, candidature `RECUE` | Dans `develop` |
+| 6. Voir les candidatures reçues | Entreprise | `GET /api/candidatures` | 200 | Dans `develop` |
+| 7. Présélectionner | Entreprise | `PATCH /api/candidatures/{candidatureId}/statut` | 200, `PRESELECTIONNEE` | Dans `develop` |
+| 8. Retenir | Entreprise | `PATCH /api/candidatures/{candidatureId}/statut` | 200, `RETENUE` | Dans `develop` |
 
 Corps des requêtes (données fictives) :
 
@@ -121,10 +123,10 @@ Livrables attendus le 18 décembre : collection de requêtes HTTP commune, scén
 
 ### Bernard - PFD-81 et PFD-95
 
-- [ ] PR #5 relue et fusionnée dans `develop`
-- [ ] Endpoints : `GET` et `PATCH /api/consultants/me`, `POST /api/offres/{id}/candidatures`, `GET /api/candidatures`, `PATCH /api/candidatures/{id}/statut`
-- [ ] Tests HTTP : `Pfd81ApiTest` (dans la PR #5) passe
-- [ ] Exemple : `docs/exemple-PFD-81.http` (dans la PR #5) rejoué
+- [x] PR #5 relue et fusionnée dans `develop`
+- [x] Endpoints : `GET` et `PATCH /api/consultants/me`, `POST /api/offres/{id}/candidatures`, `GET /api/candidatures`, `PATCH /api/candidatures/{id}/statut`
+- [x] Tests HTTP : `Pfd81ApiTest` passe
+- [ ] Exemple : `docs/exemple-PFD-81.http` rejoué
 - [ ] Coordination : collection HTTP commune, scénario, README
 - [ ] Explication préparée pour la démo
 
@@ -142,6 +144,6 @@ Livrables attendus le 18 décembre : collection de requêtes HTTP commune, scén
 | Jetons (PFD-94) | Aucun login ni serveur d'émission de jetons. PFD-94 est pris en charge par le responsable, avec Bernard en binôme de validation | Le login, les comptes fictifs et le profil de démonstration restent à fournir : à quelle date ? |
 | Tables (PFD-94) | Aucune migration ; l'application vérifie seulement le schéma (`ddl-auto=validate`). PFD-94 est pris en charge par le responsable, avec Bernard en binôme de validation | Les tables, les comptes fictifs et le profil de démonstration restent à fournir : à quelle date ? |
 | Endpoint Utilisateur (`GET /api/utilisateurs/me`) | Seule la méthode de service est définie. La résolution du compte connecté (`UtilisateurService`) est à coordonner avec PFD-94 | Quel chemin et quel responsable ? |
-| Catalogue | Confirmé public par le responsable (ticket d'Amandine). Seuls `GET /api/offres` et `GET /api/offres/{id}` seront ouverts sans jeton ; toutes les autres actions restent protégées. Aujourd'hui, tout `/api/**` exige un jeton | Qui adapte `ApiSecurityConfiguration` pour autoriser `GET /api/offres` et `GET /api/offres/{id}` sans jeton ? |
+| Catalogue | Confirmé public par le responsable. Le catalogue public (`GET /api/offres` et `GET /api/offres/{id}`) est fait par PFD-80. `GET /api/competences` est aussi ouvert sans jeton. Toutes les autres actions restent protégées | Le responsable confirme-t-il que `GET /api/competences` reste ouvert sans jeton ? |
 | Erreurs 401 | Elles viennent de Spring Security et ne suivent pas le format `application/problem+json` des erreurs métier | Faut-il les aligner ? |
 | Erreurs 500 | `Offre` lève `IllegalStateException` sur une transition interdite, et `ApiExceptionHandler` ne la traite pas | Les services vérifient-ils l'état avant (réponse 409), ou le gestionnaire d'erreurs traite-t-il cette exception ? |
