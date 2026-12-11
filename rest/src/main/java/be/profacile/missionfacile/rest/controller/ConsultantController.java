@@ -5,8 +5,9 @@ import be.profacile.missionfacile.domain.service.ConsultantService;
 import be.profacile.missionfacile.rest.dto.request.ModificationConsultantRequest;
 import be.profacile.missionfacile.rest.dto.response.ConsultantResponse;
 import be.profacile.missionfacile.rest.mapper.ConsultantMapper;
-import be.profacile.missionfacile.rest.mapper.ModificationConsultantMapper;
+
 import jakarta.validation.Valid;
+
 import org.springframework.web.bind.annotation.*;
 
 import java.security.Principal;
@@ -16,9 +17,12 @@ import java.security.Principal;
 public class ConsultantController {
     private final ConsultantService service;
     private final ConsultantMapper mapper;
-    private final ModificationConsultantMapper modificationMapper;
+    private final ConsultantMapper modificationMapper;
 
-    public ConsultantController(ConsultantService service, ConsultantMapper mapper, ModificationConsultantMapper modificationMapper) {
+    public ConsultantController(
+            ConsultantService service,
+            ConsultantMapper mapper,
+            ConsultantMapper modificationMapper) {
         this.service = service;
         this.mapper = mapper;
         this.modificationMapper = modificationMapper;
@@ -30,8 +34,10 @@ public class ConsultantController {
     }
 
     @PatchMapping("/me")
-    public ConsultantResponse modifierMonProfil(@Valid @RequestBody ModificationConsultantRequest request, Principal principal) {
+    public ConsultantResponse modifierMonProfil(
+            @Valid @RequestBody ModificationConsultantRequest request, Principal principal) {
         Consultant donnees = modificationMapper.toEntity(request);
-        return mapper.toResponse(service.modifierMonProfil(donnees, request.competenceIds(), principal.getName()));
+        return mapper.toResponse(
+                service.modifierMonProfil(donnees, request.competenceIds(), principal.getName()));
     }
 }

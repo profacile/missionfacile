@@ -1,11 +1,19 @@
 package be.profacile.missionfacile.domain.service.impl;
 
+import static be.profacile.missionfacile.domain.service.impl.ReglesMetier.*;
+
+import be.profacile.missionfacile.domain.exception.*;
+import be.profacile.missionfacile.domain.model.*;
 import be.profacile.missionfacile.domain.model.Utilisateur;
-import be.profacile.missionfacile.domain.service.UtilisateurService;
 import be.profacile.missionfacile.domain.repository.UtilisateurRepository;
+import be.profacile.missionfacile.domain.service.UtilisateurService;
+
 import org.springframework.transaction.annotation.Transactional;
 
-/** Exercice : remplacer les TODO par le comportement des scénarios UML. */
+import java.time.*;
+import java.util.*;
+
+/** Service transactionnel des cas d’utilisation UML. */
 @org.springframework.stereotype.Service
 @Transactional(readOnly = true)
 public class UtilisateurServiceImpl implements UtilisateurService {
@@ -15,14 +23,11 @@ public class UtilisateurServiceImpl implements UtilisateurService {
         this.utilisateurs = utilisateurs;
     }
 
-    // Contrat de référence : UtilisateurServiceExerciceTest (-Pexercices-services).
     // UML : Acteur inscrit / identité commune des spécialisations UML.
     @Override
     public Utilisateur consulterCompteConnecte(String emailAuthentifie) {
-        // TODO 1. Relire le scénario nominal, ses alternatives et la garde du diagramme d’états ; écrire les tests succès/refus de ce parcours.
-        // TODO 2. Exiger un email fourni par le futur socle d’authentification ; ne pas accepter cette valeur dans le corps HTTP.
-        // TODO 3. Charger utilisateurs.findByEmail et refuser un compte absent ; ne pas instancier Utilisateur abstrait.
-        // TODO 4. Retourner au mapper interne ; ne jamais sérialiser le hash et ne pas implémenter ici un faux login.
-        throw new UnsupportedOperationException("UtilisateurService.consulterCompteConnecte à implémenter");
+        return utilisateurs
+                .findByEmail(identite(emailAuthentifie))
+                .orElseThrow(() -> new AccesInterditException("Compte inscrit requis"));
     }
 }
