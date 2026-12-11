@@ -1,8 +1,10 @@
 package be.profacile.missionfacile.domain.service.impl;
 
-import be.profacile.missionfacile.domain.exception.*;
-
+import be.profacile.missionfacile.domain.exception.AccesInterditException;
+import be.profacile.missionfacile.domain.exception.ConflitMetierException;
+import be.profacile.missionfacile.domain.exception.RessourceIntrouvableException;
 import java.math.BigDecimal;
+import java.util.Locale;
 import java.util.Optional;
 
 /** Validations communes sans accès à la base. Les repositories restent dans les services. */
@@ -44,7 +46,7 @@ final class ReglesMetier {
     static String emailValide(String value) {
         String email = texte(value, 150);
         exiger(email.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+"), "Email invalide");
-        return email.toLowerCase(java.util.Locale.ROOT);
+        return email.toLowerCase(Locale.ROOT);
     }
 
     static void prix(BigDecimal value) {

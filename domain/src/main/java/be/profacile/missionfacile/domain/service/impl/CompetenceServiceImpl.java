@@ -2,20 +2,15 @@ package be.profacile.missionfacile.domain.service.impl;
 
 import static be.profacile.missionfacile.domain.service.impl.ReglesMetier.*;
 
-import be.profacile.missionfacile.domain.exception.*;
-import be.profacile.missionfacile.domain.model.*;
 import be.profacile.missionfacile.domain.model.Competence;
 import be.profacile.missionfacile.domain.repository.CompetenceRepository;
 import be.profacile.missionfacile.domain.service.CompetenceService;
-
+import java.util.List;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.*;
-import java.util.*;
-import java.util.List;
-
 /** Service transactionnel des cas d’utilisation UML. */
-@org.springframework.stereotype.Service
+@Service
 @Transactional(readOnly = true)
 public class CompetenceServiceImpl implements CompetenceService {
     private final CompetenceRepository competences;

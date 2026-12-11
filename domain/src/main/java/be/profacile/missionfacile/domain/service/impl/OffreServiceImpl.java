@@ -2,24 +2,24 @@ package be.profacile.missionfacile.domain.service.impl;
 
 import static be.profacile.missionfacile.domain.service.impl.ReglesMetier.*;
 
-import be.profacile.missionfacile.domain.exception.*;
-import be.profacile.missionfacile.domain.model.*;
+import be.profacile.missionfacile.domain.exception.AccesInterditException;
+import be.profacile.missionfacile.domain.exception.RessourceIntrouvableException;
+import be.profacile.missionfacile.domain.model.Competence;
 import be.profacile.missionfacile.domain.model.Offre;
 import be.profacile.missionfacile.domain.model.StatutOffre;
 import be.profacile.missionfacile.domain.repository.CompetenceRepository;
 import be.profacile.missionfacile.domain.repository.EntrepriseRepository;
 import be.profacile.missionfacile.domain.repository.OffreRepository;
 import be.profacile.missionfacile.domain.service.OffreService;
-
+import java.util.HashSet;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.*;
-import java.util.*;
-import java.util.List;
-import java.util.Set;
-
 /** Service transactionnel des cas d’utilisation UML. */
-@org.springframework.stereotype.Service
+@Service
 @Transactional(readOnly = true)
 public class OffreServiceImpl implements OffreService {
     private final OffreRepository offres;

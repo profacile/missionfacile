@@ -1,10 +1,10 @@
 package be.profacile.missionfacile.domain.service.impl;
 
-import be.profacile.missionfacile.domain.service.*;
-
+import be.profacile.missionfacile.domain.exception.AccesInterditException;
+import be.profacile.missionfacile.domain.exception.ConflitMetierException;
 import be.profacile.missionfacile.domain.model.Entreprise;
 import be.profacile.missionfacile.domain.repository.EntrepriseRepository;
-import be.profacile.missionfacile.domain.exception.*;
+import be.profacile.missionfacile.domain.service.EntrepriseService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

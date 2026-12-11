@@ -7,16 +7,15 @@ import be.profacile.missionfacile.domain.model.Consultant;
 import be.profacile.missionfacile.domain.repository.CompetenceRepository;
 import be.profacile.missionfacile.domain.repository.ConsultantRepository;
 import be.profacile.missionfacile.domain.service.ConsultantService;
-
-import org.springframework.transaction.annotation.Transactional;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.HashSet;
 import java.util.Set;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /** Service transactionnel des cas d’utilisation UML. */
-@org.springframework.stereotype.Service
+@Service
 @Transactional(readOnly = true)
 public class ConsultantServiceImpl implements ConsultantService {
     private final ConsultantRepository consultants;

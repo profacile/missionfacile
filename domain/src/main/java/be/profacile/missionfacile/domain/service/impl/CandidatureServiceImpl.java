@@ -14,15 +14,14 @@ import be.profacile.missionfacile.domain.repository.ConsultantRepository;
 import be.profacile.missionfacile.domain.repository.EntrepriseRepository;
 import be.profacile.missionfacile.domain.repository.OffreRepository;
 import be.profacile.missionfacile.domain.service.CandidatureService;
-
-import org.springframework.transaction.annotation.Transactional;
-
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /** Service transactionnel des cas d’utilisation UML. */
-@org.springframework.stereotype.Service
+@Service
 @Transactional(readOnly = true)
 public class CandidatureServiceImpl implements CandidatureService {
     private final CandidatureRepository candidatures;

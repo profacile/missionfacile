@@ -1,9 +1,8 @@
 package be.profacile.missionfacile.rest.dto.response;
 
-import be.profacile.missionfacile.domain.model.*;
-
+import be.profacile.missionfacile.domain.model.StatutOffre;
 import java.math.BigDecimal;
-import java.time.*;
+import java.util.List;
 
 /** Contrat de sortie explicite : aucune entité JPA ni donnée d’authentification. */
 public record OffreResponse(
@@ -15,4 +14,5 @@ public record OffreResponse(
         BigDecimal tjmMax,
         StatutOffre statut,
         Long entrepriseId,
-        java.util.List<Long> competenceIds) {}
+        List<Long> competenceIds
+) {}

@@ -1,10 +1,9 @@
 package be.profacile.missionfacile.rest.mapper;
 
-import be.profacile.missionfacile.domain.model.*;
+import be.profacile.missionfacile.domain.model.Competence;
 import be.profacile.missionfacile.domain.model.Offre;
 import be.profacile.missionfacile.rest.dto.request.CreationOffreRequest;
 import be.profacile.missionfacile.rest.dto.response.OffreResponse;
-
 import org.springframework.stereotype.Component;
 
 /** Mapping REST pur : DTO ↔ entité, sans accès à la base. */
