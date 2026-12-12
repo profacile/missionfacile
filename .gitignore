@@ -5,3 +5,6 @@
 .env
 *.log
 /missionfacile/
+
+# Environnements HTTP personnels (mots de passe / jetons locaux)
+http-client.private.env.json

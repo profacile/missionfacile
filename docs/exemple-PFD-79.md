@@ -80,7 +80,7 @@ Un test utile doit prouver un comportement observable. Exemple : après une tent
 
 ## 6. Démarrage hors des tests
 
-L’exemple fournit la vérification des JWT par Spring Security Resource Server. Il ne fournit pas un endpoint de connexion ou d’émission de jetons : leur contrat appartient au ticket commun PFD-94. Ne pas remplacer le filtre par `permitAll` pour réussir une démonstration.
+L’exemple fournit la vérification des JWT par Spring Security Resource Server. Le login et l’émission de jetons sont désormais fournis par [le socle PFD-94](socle-PFD-94.md). Ne pas remplacer le filtre par `permitAll` pour réussir une démonstration.
 
 Configurer les variables suivantes avec les valeurs fournies pour l’environnement du groupe :
 
@@ -93,7 +93,7 @@ $env:JWT_ISSUER_URI = 'https://votre-emetteur-jwt'
 .\mvnw.cmd -pl bootstrap spring-boot:run
 ```
 
-Le pilote PostgreSQL est fourni au runtime. Le schéma doit déjà être préparé et les comptes/offres présents : `ddl-auto=validate` ne crée pas ni ne réinitialise les tables. Les migrations, l’émission des jetons et le choix final du contrat d’identité sont à coordonner avec PFD-94. Le profil de test configure H2 avec `create-drop` uniquement pour les tests.
+Le pilote PostgreSQL est fourni au runtime. Le schéma doit déjà être préparé et les comptes/offres présents : `ddl-auto=validate` ne crée pas ni ne réinitialise les tables. Les migrations Flyway, l’émission de jetons et le contrat d’identité sont décrits dans [le socle PFD-94](socle-PFD-94.md). Le profil de test configure H2 avec `create-drop` uniquement pour les tests.
 
 Utiliser ensuite [les requêtes HTTP](exemple-PFD-79.http), en remplaçant les identifiants par ceux de la base et en fournissant des JWT du bon émetteur. Le fichier ne contient aucun secret.
 
@@ -104,3 +104,7 @@ Pour son propre ticket : décrire les endpoints et autorisations, créer les DTO
 Dans la pull request vers `develop`, indiquer les dépendances, le DTO de test, son résultat et un exemple de requête. Ne pas fusionner directement dans `main` ou `develop`.
 
 Questions à savoir expliquer : pourquoi séparer DTO et entité ? Pourquoi un contrôle de rôle ne suffit-il pas pour le profil ? Pourquoi la contrainte unique SQL reste-t-elle nécessaire après le contrôle du service ? Pourquoi la publication utilise-t-elle une transaction et un verrou ?
+
+## Actualisation PFD-94
+
+Le login, le profil local H2/Flyway, les comptes fictifs et Swagger sont désormais fournis par [le socle PFD-94](socle-PFD-94.md). Ses instructions remplacent les anciennes indications signalant l’absence d’émission de jetons. Les contrôleurs d’Amandine restent dans PFD-80.

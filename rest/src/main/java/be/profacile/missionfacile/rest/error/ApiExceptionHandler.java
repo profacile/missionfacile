@@ -1,6 +1,7 @@
 package be.profacile.missionfacile.rest.error;
 
 import be.profacile.missionfacile.domain.exception.AccesInterditException;
+import be.profacile.missionfacile.domain.exception.AuthentificationException;
 import be.profacile.missionfacile.domain.exception.ConflitMetierException;
 import be.profacile.missionfacile.domain.exception.RessourceIntrouvableException;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -11,9 +12,14 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ProblemDetail routeAbsente(NoResourceFoundException e) { return problem(404,"Route introuvable"); }
+    @ExceptionHandler(AuthentificationException.class)
+    public ProblemDetail authentification(AuthentificationException e) { return problem(401,"Identifiants invalides"); }
     @ExceptionHandler(RessourceIntrouvableException.class)
     public ProblemDetail absent(RessourceIntrouvableException e) { return problem(404, e.getMessage()); }
     @ExceptionHandler(AccesInterditException.class)
