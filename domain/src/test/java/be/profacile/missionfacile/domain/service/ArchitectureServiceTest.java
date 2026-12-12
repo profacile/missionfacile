@@ -12,8 +12,11 @@ import java.nio.charset.StandardCharsets;
 class ArchitectureServiceTest {
     private static final java.util.Map<Class<?>, Class<?>> SERVICES =
             java.util.Map.ofEntries(
-                    java.util.Map.entry(AuthentificationService.class, AuthentificationServiceImpl.class),
-                    java.util.Map.entry(InitialisationLocaleService.class, InitialisationLocaleServiceImpl.class),
+                    java.util.Map.entry(
+                            AuthentificationService.class, AuthentificationServiceImpl.class),
+                    java.util.Map.entry(
+                            InitialisationLocaleService.class,
+                            InitialisationLocaleServiceImpl.class),
                     java.util.Map.entry(CandidatureService.class, CandidatureServiceImpl.class),
                     java.util.Map.entry(CompetenceService.class, CompetenceServiceImpl.class),
                     java.util.Map.entry(ConsultantService.class, ConsultantServiceImpl.class),

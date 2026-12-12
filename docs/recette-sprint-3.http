@@ -1,5 +1,5 @@
-# Recette du sprint 3 : scénario de bout en bout puis refus. La requête de login sera ajoutée quand PFD-94 sera livré.
-# Renseigner les jetons dans votre client HTTP, jamais dans ce fichier. Le champ sub du jeton contient l'email du compte.
+# Recette du sprint 3 : scénario de bout en bout puis refus. Exécuter d’abord les connexions de socle-PFD-94.http avec le profil local.
+# Les jetons sont fournis en mémoire par les scripts de réponse de socle-PFD-94.http, jamais dans ce fichier. Le champ sub du jeton contient l'email du compte.
 # Comptes fictifs : consultant alex.dupont@example.invalid, entreprise entreprise@example.invalid,
 # autre entreprise autre@example.invalid, gestionnaire gestion@example.invalid.
 # Rejouer les requêtes dans l'ordre. Après les étapes 1 et 5, reporter les identifiants renvoyés dans @offreId et @candidatureId.
@@ -8,10 +8,6 @@
 @javaId = 1
 @offreId = 1
 @candidatureId = 1
-@consultantToken = REMPLACER_LOCALEMENT
-@entrepriseToken = REMPLACER_LOCALEMENT
-@autreEntrepriseToken = REMPLACER_LOCALEMENT
-@gestionnaireToken = REMPLACER_LOCALEMENT
 
 ### Étape 1, en attente de la fusion de PFD-80 : créer une offre : 201, statut BROUILLON
 POST {{baseUrl}}/api/offres

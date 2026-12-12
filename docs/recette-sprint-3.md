@@ -21,11 +21,11 @@ Document de suivi de la recette du sprint 3. Mis à jour au fil des livraisons.
 | `GET /api/offres` | PFD-80 | Amandine | PR ouverte, ajustements en cours |
 | `GET /api/offres/{id}` | PFD-80 | Amandine | PR ouverte, ajustements en cours |
 | `GET /api/competences` | PFD-80 | Amandine | PR ouverte, ajustements en cours |
-| `GET /api/utilisateurs/me` (chemin non confirmé) | à compléter | à compléter | TODO |
+| `POST /api/auth/login` ; `GET /api/auth/me` | PFD-94 | Encadrant, validation avec Bernard | Livré dans cette branche |
 
 ## 2. Méthode de recette
 
-La recette se fait d'abord par des tests HTTP automatisés : base H2, JWT signés en mémoire, sur le modèle de `Pfd79ApiTest`. La collection HTTP manuelle viendra quand PFD-94 sera livré.
+La recette se fait d'abord par des tests HTTP automatisés : base H2, JWT signés en mémoire, sur le modèle de `Pfd79ApiTest`. La collection HTTP manuelle est utilisable avec le [profil local et les connexions PFD-94](socle-PFD-94.md).
 
 `RecetteSprint3ApiTest` couvre déjà les étapes 3 et 5 à 8 du scénario, avec les refus 401, 403 et 409. L'intégration avec la branche PFD-80 a été vérifiée en local : 49 tests HTTP verts.
 
@@ -35,7 +35,7 @@ Les requêtes des étapes 1 à 3 et 5 à 8 portent le jeton de leur acteur : `Au
 
 | Étape | Acteur | Requête | Code attendu | État actuel |
 | --- | --- | --- | --- | --- |
-| 0. Préparer les comptes et les compétences | Équipe | Aucune requête : données à insérer en base | Sans objet | Pas d'endpoint, méthode à définir (PFD-94) |
+| 0. Préparer les comptes et se connecter | Équipe | Profil local, puis POST /api/auth/login par rôle | 200 + JWT | PFD-94 de cette branche |
 | 1. Créer une offre | Entreprise | `POST /api/offres` | 201, offre `BROUILLON` (code à confirmer) | PR PFD-80 |
 | 2. Soumettre l'offre | Entreprise | `POST /api/offres/{offreId}/soumission` | 200, offre `EN_VALIDATION` (code à confirmer) | PR PFD-80 |
 | 3. Valider l'offre | Gestionnaire | `POST /api/offres/{offreId}/validation` | 200, offre `PUBLIEE` | Dans `develop` |
@@ -91,7 +91,7 @@ Les refus à couvrir sont au minimum : non connecté (401), mauvais propriétair
 
 ## 4. Comptes fictifs
 
-Ces comptes sont prévus mais pas encore créés. L'email du compte doit être placé dans le champ `sub` du jeton.
+Ces comptes sont créés par le profil local. Le login place lui-même l’email du compte dans le champ `sub` du jeton ; ne pas fabriquer les jetons à la main.
 
 | Compte | Email | Données fictives |
 | --- | --- | --- |
@@ -100,7 +100,7 @@ Ces comptes sont prévus mais pas encore créés. L'email du compte doit être p
 | Deuxième entreprise | `autre@example.invalid` | Autre Démo, TVA `TVA-RECETTE-2`, secteur IT |
 | Gestionnaire | `gestion@example.invalid` | Aucune donnée propre |
 
-Aucun mot de passe réel. La colonne `mot_de_passe` est obligatoire : y mettre la valeur `HASH_FICTIF_NON_UTILISABLE`.
+Le mot de passe fictif est saisi via MISSIONFACILE_DEMO_PASSWORD et haché par BCrypt lors de l’initialisation. Ne pas insérer HASH_FICTIF_NON_UTILISABLE pour la recette manuelle : cette valeur ne permet pas une connexion.
 
 ## 5. Calendrier
 
@@ -137,13 +137,17 @@ Livrables attendus le 18 décembre : collection de requêtes HTTP commune, scén
 - [ ] Exemple `.http` : à écrire
 - [ ] Explication préparée pour la démo
 
-## 7. Points ouverts à trancher avec le responsable
+## 7. Décisions vérifiées avec PFD-94
 
-| Point | Problème | Question |
-| --- | --- | --- |
-| Jetons (PFD-94) | Aucun login ni serveur d'émission de jetons. PFD-94 est pris en charge par le responsable, avec Bernard en binôme de validation | Le login, les comptes fictifs et le profil de démonstration restent à fournir : à quelle date ? |
-| Tables (PFD-94) | Aucune migration ; l'application vérifie seulement le schéma (`ddl-auto=validate`). PFD-94 est pris en charge par le responsable, avec Bernard en binôme de validation | Les tables, les comptes fictifs et le profil de démonstration restent à fournir : à quelle date ? |
-| Endpoint Utilisateur (`GET /api/utilisateurs/me`) | Seule la méthode de service est définie. La résolution du compte connecté (`UtilisateurService`) est à coordonner avec PFD-94 | Quel chemin et quel responsable ? |
-| Catalogue | Confirmé public par le responsable. Le catalogue public (`GET /api/offres` et `GET /api/offres/{id}`) est fait par PFD-80. `GET /api/competences` est aussi ouvert sans jeton. Toutes les autres actions restent protégées | Le responsable confirme-t-il que `GET /api/competences` reste ouvert sans jeton ? |
-| Erreurs 401 | Elles viennent de Spring Security et ne suivent pas le format `application/problem+json` des erreurs métier | Faut-il les aligner ? |
-| Erreurs 500 | `Offre` lève `IllegalStateException` sur une transition interdite, et `ApiExceptionHandler` ne la traite pas | Les services vérifient-ils l'état avant (réponse 409), ou le gestionnaire d'erreurs traite-t-il cette exception ? |
+| Point | Décision |
+|---|---|
+| Login et comptes | Livrés dans cette branche : POST /api/auth/login, quatre comptes fictifs avec mots de passe hachés ; Bernard garde la validation en binôme |
+| Tables | Flyway V1 sur base vide, Hibernate validate ; profil H2 local éphémère, sans SQL manuel |
+| Identité connectée | GET /api/auth/me ; le chemin /api/utilisateurs/me n’est plus à implémenter |
+| Compétences et catalogue | GET /api/competences, /api/offres et /api/offres/{id} restent publics. Contrôleurs PFD-80 à Amandine, PR #9 encore à intégrer |
+| Erreurs 401/403 | Format application/problem+json ; aucune ouverture globale des routes privées |
+| Route inexistante | Avec jeton valide : 404. Sans jeton sur une route non publique : 401 avant le routage MVC ; ce comportement est testé |
+| Transitions interdites | Les services vérifient l’état et renvoient ConflitMetierException (409). Pas de conversion générale d’IllegalStateException qui masquerait d’autres bugs |
+| Swagger | Activé dans le profil local, bouton Authorize avec un JWT de login ; seules les routes réellement présentes sont affichées |
+
+La recette de Bernard conserve ses sept scénarios. Après fusion de PFD-80, ajouter les étapes création et soumission par HTTP au début du scénario, puis rejouer [la collection commune](recette-sprint-3.http). Les connexions par rôle sont dans [socle-PFD-94.http](socle-PFD-94.http). La mise à jour des contrôleurs PFD-80 reste à Amandine.

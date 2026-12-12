@@ -47,34 +47,6 @@ Compétences et cycle des offres restent à Amandine (PFD-80, PR #9). Leurs acc�
 
 Les contrôleurs de Carine et Bernard sont conservés et testés. Voir [l’exemple PFD-79](docs/exemple-PFD-79.md).
 
-## Lancer l'application en local
-
-Sans PostgreSQL, on peut démarrer l'application avec une base H2 en mémoire.
-Les modules doivent d'abord être installés avec `.\mvnw.cmd clean install` (section Vérifier).
-Les variables sont définies seulement dans la fenêtre PowerShell : rien n'est enregistré dans Git.
-
-```powershell
-$env:DATABASE_URL="jdbc:h2:mem:demo"
-$env:DATABASE_USERNAME="sa"
-$env:DATABASE_PASSWORD="demo"
-$env:JWT_ISSUER_URI="https://issuer.example.invalid"
-$env:SPRING_JPA_HIBERNATE_DDL_AUTO="create-drop"
-.\mvnw.cmd -pl bootstrap spring-boot:run
-```
-
-Vérification rapide dans une autre fenêtre :
-
-```powershell
-curl.exe -i http://localhost:8080/api/candidatures
-```
-
-La réponse attendue est 401 : l'application tourne et refuse un appel sans jeton.
-L'émetteur JWT est fictif : tant que la connexion (PFD-94) n'est pas fusionnée,
-les appels authentifiés se vérifient avec les tests automatiques.
-
-Dans IntelliJ, ces variables se mettent dans Run > Edit Configurations > Environment variables.
-Ne pas cocher « Store as project file ».
-
 ## Recette du sprint 3
 
 - Scénario et checklist : [docs/recette-sprint-3.md](docs/recette-sprint-3.md)
@@ -93,5 +65,4 @@ Codes d'erreur communs :
 
 ## Comptes de test
 
-À compléter après la fusion de PFD-94 (connexion et comptes de démonstration).
-Les comptes seront fictifs, avec des adresses en @example.invalid.
+Les quatre comptes fictifs sont fournis par le profil local ; voir [le guide PFD-94](docs/socle-PFD-94.md). Le mot de passe est saisi localement, jamais committé.

@@ -1,2 +1,7 @@
 package be.profacile.missionfacile.domain.security;
-public enum RoleCompte { CONSULTANT, ENTREPRISE, GESTIONNAIRE }
+
+public enum RoleCompte {
+    CONSULTANT,
+    ENTREPRISE,
+    GESTIONNAIRE
+}
