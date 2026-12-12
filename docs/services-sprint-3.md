@@ -69,9 +69,9 @@ Les tests utilisent H2 et des données fictives ; cela ne remplace pas une recet
 
 ## Lancer l’application hors des tests
 
-Configurer `JWT_ISSUER_URI` vers un émetteur JWT réel accessible (signature, issuer et expiration vérifiés). Le subject du jeton correspond à l’email du compte existant en base. Aucun endpoint de login ni fausse clé de production n’est inventé ici. Les tests ont leur propre configuration, sans connexion à un émetteur réel.
+Consulter [le socle PFD-94](socle-PFD-94.md) pour le profil local ou la configuration explicite de la base, de JWT_ISSUER_URI et de JWT_SECRET (signature, issuer, audience et expiration vérifiés). Le subject du jeton correspond à l’email du compte existant en base. POST /api/auth/login et GET /api/auth/me sont livrés par PFD-94 ; aucune clé de production n’est embarquée. Les tests ont leur propre configuration, sans connexion à un émetteur réel.
 
-MissionFacile conserve sa configuration de base externe : définir `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, disposer du schéma attendu (`ddl-auto=validate`) et de l’émetteur JWT. L’intégration opérationnelle émission des jetons/migrations fait partie du socle PFD-94 ; les tests autonomes ne la remplacent pas.
+MissionFacile conserve sa configuration de base externe : définir `DATABASE_URL`, `DATABASE_USERNAME`, `DATABASE_PASSWORD`, disposer du schéma attendu (`ddl-auto=validate`) et de l’émetteur JWT. Les migrations et le login sont fournis par PFD-94 ; une recette sur la base de déploiement reste nécessaire.
 
 ## Signatures métier à appeler
 
@@ -128,3 +128,7 @@ Offre valider(Long id, String emailAuthentifie);
 ```java
 Utilisateur consulterCompteConnecte(String emailAuthentifie);
 ```
+
+## Actualisation PFD-94
+
+Le login, le profil local H2/Flyway, les comptes fictifs et Swagger sont désormais fournis par [le socle PFD-94](socle-PFD-94.md). Ses instructions remplacent les anciennes indications signalant l’absence d’émission de jetons. Les contrôleurs d’Amandine restent dans PFD-80.
