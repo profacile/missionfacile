@@ -1,0 +1,102 @@
+# Recette du sprint 3 : scénario de bout en bout puis refus. La requête de login sera ajoutée quand PFD-94 sera livré.
+# Renseigner les jetons dans votre client HTTP, jamais dans ce fichier. Le champ sub du jeton contient l'email du compte.
+# Comptes fictifs : consultant alex.dupont@example.invalid, entreprise entreprise@example.invalid,
+# autre entreprise autre@example.invalid, gestionnaire gestion@example.invalid.
+# Rejouer les requêtes dans l'ordre. Après les étapes 1 et 5, reporter les identifiants renvoyés dans @offreId et @candidatureId.
+
+@baseUrl = http://localhost:8080
+@javaId = 1
+@offreId = 1
+@candidatureId = 1
+@consultantToken = REMPLACER_LOCALEMENT
+@entrepriseToken = REMPLACER_LOCALEMENT
+@autreEntrepriseToken = REMPLACER_LOCALEMENT
+@gestionnaireToken = REMPLACER_LOCALEMENT
+
+### Étape 1, en attente de la fusion de PFD-80 : créer une offre : 201, statut BROUILLON
+POST {{baseUrl}}/api/offres
+Authorization: Bearer {{entrepriseToken}}
+Content-Type: application/json
+
+{"titre": "Mission Java fictive", "description": "Mission de recette", "lieu": "Bruxelles",
+  "dureeJours": 20, "tjmMax": 600.00, "competenceIds": [{{javaId}}]}
+
+### Étape 2, en attente de la fusion de PFD-80 : soumettre l'offre : 200, statut EN_VALIDATION
+POST {{baseUrl}}/api/offres/{{offreId}}/soumission
+Authorization: Bearer {{entrepriseToken}}
+
+### Étape 3 : valider l'offre : 200, statut PUBLIEE
+POST {{baseUrl}}/api/offres/{{offreId}}/validation
+Authorization: Bearer {{gestionnaireToken}}
+
+### Étape 4, en attente de la fusion de PFD-80 : consulter le catalogue public, sans jeton : 200
+GET {{baseUrl}}/api/offres
+
+### Étape 5 : postuler à l'offre publiée : 201, statut RECUE
+POST {{baseUrl}}/api/offres/{{offreId}}/candidatures
+Authorization: Bearer {{consultantToken}}
+Content-Type: application/json
+
+{"message": "Disponible en janvier, expérience Spring Boot."}
+
+### Étape 6 : l'entreprise voit les candidatures reçues : 200
+GET {{baseUrl}}/api/candidatures
+Authorization: Bearer {{entrepriseToken}}
+
+### Refus attendu entre les étapes 6 et 7 : passage direct de RECUE à RETENUE : 409
+PATCH {{baseUrl}}/api/candidatures/{{candidatureId}}/statut
+Authorization: Bearer {{entrepriseToken}}
+Content-Type: application/json
+
+{"statut": "RETENUE"}
+
+### Étape 7 : présélectionner la candidature : 200, statut PRESELECTIONNEE
+PATCH {{baseUrl}}/api/candidatures/{{candidatureId}}/statut
+Authorization: Bearer {{entrepriseToken}}
+Content-Type: application/json
+
+{"statut": "PRESELECTIONNEE"}
+
+### Étape 8 : retenir la candidature : 200, statut RETENUE
+PATCH {{baseUrl}}/api/candidatures/{{candidatureId}}/statut
+Authorization: Bearer {{entrepriseToken}}
+Content-Type: application/json
+
+{"statut": "RETENUE"}
+
+# Refus : à rejouer après l'étape 8.
+
+### Refus : lister les candidatures sans jeton : 401
+GET {{baseUrl}}/api/candidatures
+
+### Refus : valider une offre sans jeton : 401
+POST {{baseUrl}}/api/offres/{{offreId}}/validation
+
+### Refus : une autre entreprise change le statut d'une candidature : 403
+PATCH {{baseUrl}}/api/candidatures/{{candidatureId}}/statut
+Authorization: Bearer {{autreEntrepriseToken}}
+Content-Type: application/json
+
+{"statut": "REFUSEE"}
+
+### Refus : une entreprise tente de valider une offre : 403
+POST {{baseUrl}}/api/offres/{{offreId}}/validation
+Authorization: Bearer {{entrepriseToken}}
+
+### Refus : le consultant postule une deuxième fois à la même offre : 409
+POST {{baseUrl}}/api/offres/{{offreId}}/candidatures
+Authorization: Bearer {{consultantToken}}
+Content-Type: application/json
+
+{"message": "Nouvelle tentative"}
+
+### Refus : rejouer la validation d'une offre déjà publiée : 409
+POST {{baseUrl}}/api/offres/{{offreId}}/validation
+Authorization: Bearer {{gestionnaireToken}}
+
+### Refus : décision sur une candidature déjà RETENUE : 409
+PATCH {{baseUrl}}/api/candidatures/{{candidatureId}}/statut
+Authorization: Bearer {{entrepriseToken}}
+Content-Type: application/json
+
+{"statut": "REFUSEE"}
