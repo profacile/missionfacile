@@ -16,18 +16,18 @@ Document de suivi de la recette du sprint 3. Mis à jour au fil des livraisons.
 | `POST /api/offres/{id}/candidatures` | PFD-81 | Bernard | Dans `develop` |
 | `GET /api/candidatures` | PFD-81 | Bernard | Dans `develop` |
 | `PATCH /api/candidatures/{id}/statut` | PFD-81 | Bernard | Dans `develop` |
-| `POST /api/offres` | PFD-80 | Amandine | PR ouverte, ajustements en cours |
-| `POST /api/offres/{id}/soumission` | PFD-80 | Amandine | PR ouverte, ajustements en cours |
-| `GET /api/offres` | PFD-80 | Amandine | PR ouverte, ajustements en cours |
-| `GET /api/offres/{id}` | PFD-80 | Amandine | PR ouverte, ajustements en cours |
-| `GET /api/competences` | PFD-80 | Amandine | PR ouverte, ajustements en cours |
+| `POST /api/offres` | PFD-80 | Amandine | Livré dans cette branche corrigée (PR #9) |
+| `POST /api/offres/{id}/soumission` | PFD-80 | Amandine | Livré dans cette branche corrigée (PR #9) |
+| `GET /api/offres` | PFD-80 | Amandine | Livré dans cette branche corrigée (PR #9) |
+| `GET /api/offres/{id}` | PFD-80 | Amandine | Livré dans cette branche corrigée (PR #9) |
+| `GET /api/competences` | PFD-80 | Amandine | Livré dans cette branche corrigée (PR #9) |
 | `POST /api/auth/login` ; `GET /api/auth/me` | PFD-94 | Encadrant, validation avec Bernard | Livré dans cette branche |
 
 ## 2. Méthode de recette
 
 La recette se fait d'abord par des tests HTTP automatisés : base H2, JWT signés en mémoire, sur le modèle de `Pfd79ApiTest`. La collection HTTP manuelle est utilisable avec le [profil local et les connexions PFD-94](socle-PFD-94.md).
 
-`RecetteSprint3ApiTest` couvre déjà les étapes 3 et 5 à 8 du scénario, avec les refus 401, 403 et 409. L'intégration avec la branche PFD-80 a été vérifiée en local : 49 tests HTTP verts.
+`RecetteSprint3ApiTest` couvre désormais la création et la soumission par HTTP, puis la validation et la candidature avec les refus métier. `Pfd94SocleApiTest` ajoute le même parcours avec de vraies connexions du profil local (sans décodeur JWT de test) et la soumission concurrente.
 
 ## 3. Scénario de bout en bout
 
@@ -36,10 +36,10 @@ Les requêtes des étapes 1 à 3 et 5 à 8 portent le jeton de leur acteur : `Au
 | Étape | Acteur | Requête | Code attendu | État actuel |
 | --- | --- | --- | --- | --- |
 | 0. Préparer les comptes et se connecter | Équipe | Profil local, puis POST /api/auth/login par rôle | 200 + JWT | PFD-94 de cette branche |
-| 1. Créer une offre | Entreprise | `POST /api/offres` | 201, offre `BROUILLON` (code à confirmer) | PR PFD-80 |
-| 2. Soumettre l'offre | Entreprise | `POST /api/offres/{offreId}/soumission` | 200, offre `EN_VALIDATION` (code à confirmer) | PR PFD-80 |
+| 1. Créer une offre | Entreprise | `POST /api/offres` | 201, offre `BROUILLON` | PFD-80 dans cette branche |
+| 2. Soumettre l'offre | Entreprise | `POST /api/offres/{offreId}/soumission` | 200, offre `EN_VALIDATION` | PFD-80 dans cette branche |
 | 3. Valider l'offre | Gestionnaire | `POST /api/offres/{offreId}/validation` | 200, offre `PUBLIEE` | Dans `develop` |
-| 4. Consulter les offres publiées (facultatif) | Consultant | `GET /api/offres` | 200 (code à confirmer) | PR PFD-80 |
+| 4. Consulter les offres publiées (facultatif) | Consultant | `GET /api/offres` | 200 | PFD-80 dans cette branche |
 | 5. Postuler | Consultant | `POST /api/offres/{offreId}/candidatures` | 201, candidature `RECUE` | Dans `develop` |
 | 6. Voir les candidatures reçues | Entreprise | `GET /api/candidatures` | 200 | Dans `develop` |
 | 7. Présélectionner | Entreprise | `PATCH /api/candidatures/{candidatureId}/statut` | 200, `PRESELECTIONNEE` | Dans `develop` |
@@ -133,8 +133,8 @@ Livrables attendus le 18 décembre : collection de requêtes HTTP commune, scén
 ### Amandine - compétences et cycle de création des offres
 
 - [ ] Endpoints : `GET /api/competences`, `POST /api/offres`, `GET /api/offres`, `GET /api/offres/{id}`, `POST /api/offres/{id}/soumission`
-- [ ] Tests HTTP : à écrire
-- [ ] Exemple `.http` : à écrire
+- [x] Tests HTTP : OffreApiTest et parcours complet avec PFD-94
+- [x] Exemple `.http` : offres-api.http et collection commune
 - [ ] Explication préparée pour la démo
 
 ## 7. Décisions vérifiées avec PFD-94
@@ -144,10 +144,10 @@ Livrables attendus le 18 décembre : collection de requêtes HTTP commune, scén
 | Login et comptes | Livrés dans cette branche : POST /api/auth/login, quatre comptes fictifs avec mots de passe hachés ; Bernard garde la validation en binôme |
 | Tables | Flyway V1 sur base vide, Hibernate validate ; profil H2 local éphémère, sans SQL manuel |
 | Identité connectée | GET /api/auth/me ; le chemin /api/utilisateurs/me n’est plus à implémenter |
-| Compétences et catalogue | GET /api/competences, /api/offres et /api/offres/{id} restent publics. Contrôleurs PFD-80 à Amandine, PR #9 encore à intégrer |
+| Compétences et catalogue | GET /api/competences, /api/offres et /api/offres/{id} restent publics. Contrôleurs PFD-80 à Amandine, livrés dans cette branche, à fusionner avec la PR #9 |
 | Erreurs 401/403 | Format application/problem+json ; aucune ouverture globale des routes privées |
 | Route inexistante | Avec jeton valide : 404. Sans jeton sur une route non publique : 401 avant le routage MVC ; ce comportement est testé |
 | Transitions interdites | Les services vérifient l’état et renvoient ConflitMetierException (409). Pas de conversion générale d’IllegalStateException qui masquerait d’autres bugs |
 | Swagger | Activé dans le profil local, bouton Authorize avec un JWT de login ; seules les routes réellement présentes sont affichées |
 
-La recette de Bernard conserve ses sept scénarios. Après fusion de PFD-80, ajouter les étapes création et soumission par HTTP au début du scénario, puis rejouer [la collection commune](recette-sprint-3.http). Les connexions par rôle sont dans [socle-PFD-94.http](socle-PFD-94.http). La mise à jour des contrôleurs PFD-80 reste à Amandine.
+La recette de Bernard conserve ses sept scénarios. Les étapes création et soumission par HTTP sont maintenant testées au début du scénario ; rejouer [la collection commune](recette-sprint-3.http). Les connexions par rôle sont dans [socle-PFD-94.http](socle-PFD-94.http). La mise à jour des contrôleurs PFD-80 reste à Amandine.

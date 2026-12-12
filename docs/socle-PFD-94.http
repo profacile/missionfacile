@@ -50,5 +50,5 @@ GET {{baseUrl}}/api/candidatures
 GET {{baseUrl}}/api/route-inexistante
 Authorization: Bearer {{entrepriseToken}}
 
-### Compétences publiques : 200 après intégration de PFD-80, 404 tant que le contrôleur manque
+### Compétences publiques : 200
 GET {{baseUrl}}/api/competences

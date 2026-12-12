@@ -12,6 +12,7 @@ import be.profacile.missionfacile.domain.service.impl.*;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
 import java.time.*;
 import java.util.*;
@@ -39,7 +40,7 @@ class OffreServiceExerciceTest {
         var o = offre();
         o.setEntreprise(e);
         when(offres.findById(1L)).thenReturn(Optional.of(o));
-        org.mockito.Mockito.lenient().when(offres.findForValidation(1L)).thenReturn(Optional.of(o));
+        Mockito.lenient().when(offres.findForValidation(1L)).thenReturn(Optional.of(o));
         echo(offres);
         assertEquals(StatutOffre.EN_VALIDATION, service.soumettre(1L, EMAIL).getStatut());
         avecEcriture(offres);
@@ -53,7 +54,7 @@ class OffreServiceExerciceTest {
         o.setEntreprise(e);
         o.setStatut(StatutOffre.PUBLIEE);
         when(offres.findById(1L)).thenReturn(Optional.of(o));
-        org.mockito.Mockito.lenient().when(offres.findForValidation(1L)).thenReturn(Optional.of(o));
+        Mockito.lenient().when(offres.findForValidation(1L)).thenReturn(Optional.of(o));
         assertThrows(ConflitMetierException.class, () -> service.soumettre(1L, EMAIL));
         sansEcriture(offres);
     }
@@ -79,5 +80,26 @@ class OffreServiceExerciceTest {
         assertNull(r.getGestionnaire());
         assertEquals(Set.of(c), r.getCompetences());
         avecEcriture(offres);
+    }
+
+    @Test
+    void creationSansCompetencesOuAvecIdentifiantInvalideNecritRien() {
+        when(entreprises.findByEmail(EMAIL)).thenReturn(Optional.of(entreprise()));
+        assertThrows(IllegalArgumentException.class, () -> service.creer(offre(), null, EMAIL));
+        assertThrows(IllegalArgumentException.class, () -> service.creer(offre(), Set.of(), EMAIL));
+        assertThrows(
+                IllegalArgumentException.class, () -> service.creer(offre(), Set.of(-1L), EMAIL));
+        sansEcriture(offres);
+    }
+
+    @Test
+    void soumissionSansCompetencesEstUnConflitSansMutation() {
+        when(entreprises.findByEmail(EMAIL)).thenReturn(Optional.of(entreprise()));
+        var o = offre();
+        o.getCompetences().clear();
+        when(offres.findForValidation(1L)).thenReturn(Optional.of(o));
+        assertThrows(ConflitMetierException.class, () -> service.soumettre(1L, EMAIL));
+        assertEquals(StatutOffre.BROUILLON, o.getStatut());
+        sansEcriture(offres);
     }
 }

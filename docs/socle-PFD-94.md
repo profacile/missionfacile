@@ -2,10 +2,10 @@
 
 ## Décisions pour la recette de Bernard
 
-- `GET /api/competences`, `GET /api/offres` et `GET /api/offres/{id}` sont publics. Les contrôleurs restent à Amandine (PFD-80, PR #9). Une autorisation publique ne crée pas une route absente : avant fusion de PFD-80, ces routes peuvent répondre 404.
+- `GET /api/competences`, `GET /api/offres` et `GET /api/offres/{id}` sont publics. Les contrôleurs d’Amandine (PFD-80, PR #9) sont livrés dans cette branche corrigée ; ces routes sont disponibles sans jeton.
 - `POST /api/auth/login` et `GET /api/auth/me` sont livrés par le socle PFD-94. Ce dernier remplace le chemin Utilisateur qui n’était encore qu’une proposition ; aucun deuxième contrôleur de profil n’est nécessaire.
 - Les règles de rôle/propriété sont vérifiées dans les services à partir du compte en base. Les rôles ne sont pas choisis dans le JSON du login.
-- La PR de recette #10 de Bernard couvre les contrôleurs déjà présents ; les étapes création/soumission doivent être ajoutées à sa recette après intégration du travail d’Amandine.
+- La PR de recette #10 de Bernard couvre les contrôleurs déjà présents ; les étapes création/soumission ont été ajoutées à sa recette avec le travail d’Amandine.
 
 ## Démarrer la démonstration locale
 
@@ -52,7 +52,7 @@ Le fichier [socle-PFD-94.http](socle-PFD-94.http) fournit les connexions par rô
 
 Avec le profil local : ouvrir http://localhost:8080/swagger-ui/index.html. Le JSON OpenAPI est sur `/v3/api-docs`. Exécuter `/api/auth/login`, copier uniquement la valeur `accessToken`, cliquer **Authorize**, puis coller le jeton sans le préfixe Bearer. Les actions privées gardent leur authentification ; Swagger n’ouvre pas l’API métier. L’autorisation n’est pas persistée dans le navigateur.
 
-Swagger montre uniquement les contrôleurs présents dans la branche exécutée. Les routes d’Amandine apparaîtront après intégration de PFD-80 ; aucun faux contrôleur n’est ajouté pour les afficher. Les routes publiques sont décrites sans exigence Bearer. Swagger et OpenAPI sont désactivés hors du profil local par défaut.
+Swagger montre uniquement les contrôleurs présents dans la branche exécutée. Les routes d’Amandine sont présentes dans cette branche, avec leurs vrais contrôleurs. Les routes publiques sont décrites sans exigence Bearer. Swagger et OpenAPI sont désactivés hors du profil local par défaut.
 
 Dépendance : springdoc-openapi 3.2.1, compatible avec Spring Boot 4.1 selon la [matrice officielle](https://springdoc.org/#what-is-the-compatibility-matrix-of-springdoc-openapi-with-spring-boot).
 
@@ -83,4 +83,4 @@ Flyway migre une base vide, puis Hibernate valide le schéma. Les données de d�
 .\mvnw.cmd -pl bootstrap -am test '-Dtest=Pfd94SocleApiTest,ContratRoutesPubliquesTest' '-Dsurefire.failIfNoSpecifiedTests=false'
 ```
 
-Les tests PFD-94 utilisent un mot de passe et une clé éphémères, une vraie connexion et le vrai décodeur JWT, le schéma Flyway, les comptes de démonstration, les refus signature/issuer/audience/expiration/claims manquants, les droits et Swagger. La sonde de visibilité publique est un contrôleur de test uniquement ; elle ne remplace pas le travail PFD-80. Les tests JWT RS256 historiques gardent leur configuration de test dédiée, sans affaiblir le décodeur réel.
+Les tests PFD-94 utilisent un mot de passe et une clé éphémères, une vraie connexion et le vrai décodeur JWT, le schéma Flyway, les comptes de démonstration, les refus signature/issuer/audience/expiration/claims manquants, les droits et Swagger. La sonde de visibilité publique reste un test isolé de la politique de sécurité ; les vrais contrôleurs PFD-80 sont également couverts par OffreApiTest et le parcours de login complet. Les tests JWT RS256 historiques gardent leur configuration de test dédiée, sans affaiblir le décodeur réel.

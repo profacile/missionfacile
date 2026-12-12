@@ -6,11 +6,13 @@ import be.profacile.missionfacile.domain.exception.*;
 import be.profacile.missionfacile.domain.model.*;
 import be.profacile.missionfacile.domain.repository.*;
 import be.profacile.missionfacile.domain.service.*;
+import be.profacile.missionfacile.rest.dto.response.CompetenceResponse;
 import be.profacile.missionfacile.rest.mapper.*;
 
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
@@ -18,7 +20,7 @@ import java.time.*;
 import java.util.*;
 
 @SpringBootTest
-@org.springframework.context.annotation.Import(Pfd79ApiTest.Tokens.class)
+@Import(Pfd79ApiTest.Tokens.class)
 @Transactional
 class ServicesParcoursTest {
     @Autowired EntrepriseRepository entreprises;
@@ -75,7 +77,9 @@ class ServicesParcoursTest {
         validation.valider(o.getId(), admin);
         var dto = mapper.toResponse(offres.consulterPubliee(o.getId()));
         assertEquals(StatutOffre.PUBLIEE, dto.statut());
-        assertEquals(List.of(competenceId), dto.competenceIds());
+        assertEquals(
+                List.of(competenceId),
+                dto.competences().stream().map(CompetenceResponse::id).toList());
         assertTrue(offres.rechercherPubliees().stream().anyMatch(x -> x.getId().equals(o.getId())));
     }
 

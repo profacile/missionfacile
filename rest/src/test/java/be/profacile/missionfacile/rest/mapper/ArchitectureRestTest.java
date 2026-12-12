@@ -2,6 +2,23 @@ package be.profacile.missionfacile.rest.mapper;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import be.profacile.missionfacile.rest.controller.CandidatureController;
+import be.profacile.missionfacile.rest.controller.CompetenceController;
+import be.profacile.missionfacile.rest.controller.ConsultantController;
+import be.profacile.missionfacile.rest.controller.EntrepriseController;
+import be.profacile.missionfacile.rest.controller.OffreCandidatureController;
+import be.profacile.missionfacile.rest.controller.OffreController;
+import be.profacile.missionfacile.rest.controller.OffreValidationController;
+import be.profacile.missionfacile.rest.dto.response.CandidatureResponse;
+import be.profacile.missionfacile.rest.dto.response.CompetenceResponse;
+import be.profacile.missionfacile.rest.dto.response.ConsultantResponse;
+import be.profacile.missionfacile.rest.dto.response.EntrepriseResponse;
+import be.profacile.missionfacile.rest.dto.response.OffreResponse;
+import be.profacile.missionfacile.rest.dto.response.OffreValidationResponse;
+import be.profacile.missionfacile.rest.dto.response.UtilisateurResponse;
+
+import jakarta.persistence.Entity;
+
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -11,18 +28,20 @@ class ArchitectureRestTest {
     void transportSansAccesDirectALaBase() throws Exception {
         for (Class<?> classe :
                 new Class<?>[] {
-                    be.profacile.missionfacile.rest.mapper.CandidatureMapper.class,
-                    be.profacile.missionfacile.rest.mapper.CompetenceMapper.class,
-                    be.profacile.missionfacile.rest.mapper.ConsultantMapper.class,
-                    be.profacile.missionfacile.rest.mapper.EntrepriseMapper.class,
-                    be.profacile.missionfacile.rest.mapper.OffreMapper.class,
-                    be.profacile.missionfacile.rest.mapper.OffreValidationMapper.class,
-                    be.profacile.missionfacile.rest.mapper.UtilisateurMapper.class,
-                    be.profacile.missionfacile.rest.controller.CandidatureController.class,
-                    be.profacile.missionfacile.rest.controller.ConsultantController.class,
-                    be.profacile.missionfacile.rest.controller.EntrepriseController.class,
-                    be.profacile.missionfacile.rest.controller.OffreCandidatureController.class,
-                    be.profacile.missionfacile.rest.controller.OffreValidationController.class
+                    OffreController.class,
+                    CompetenceController.class,
+                    CandidatureMapper.class,
+                    CompetenceMapper.class,
+                    ConsultantMapper.class,
+                    EntrepriseMapper.class,
+                    OffreMapper.class,
+                    OffreValidationMapper.class,
+                    UtilisateurMapper.class,
+                    CandidatureController.class,
+                    ConsultantController.class,
+                    EntrepriseController.class,
+                    OffreCandidatureController.class,
+                    OffreValidationController.class
                 }) {
             try (var source =
                     classe.getResourceAsStream(
@@ -42,13 +61,13 @@ class ArchitectureRestTest {
     void reponsesSansEntitesNiSecrets() {
         for (Class<?> dto :
                 new Class<?>[] {
-                    be.profacile.missionfacile.rest.dto.response.CandidatureResponse.class,
-                    be.profacile.missionfacile.rest.dto.response.CompetenceResponse.class,
-                    be.profacile.missionfacile.rest.dto.response.ConsultantResponse.class,
-                    be.profacile.missionfacile.rest.dto.response.EntrepriseResponse.class,
-                    be.profacile.missionfacile.rest.dto.response.OffreResponse.class,
-                    be.profacile.missionfacile.rest.dto.response.OffreValidationResponse.class,
-                    be.profacile.missionfacile.rest.dto.response.UtilisateurResponse.class
+                    CandidatureResponse.class,
+                    CompetenceResponse.class,
+                    ConsultantResponse.class,
+                    EntrepriseResponse.class,
+                    OffreResponse.class,
+                    OffreValidationResponse.class,
+                    UtilisateurResponse.class
                 }) {
             assertTrue(dto.isRecord());
             for (var composant : dto.getRecordComponents()) {
@@ -56,8 +75,7 @@ class ArchitectureRestTest {
                 for (String interdit :
                         new String[] {"motdepasse", "password", "cheminchiffre", "consignesacces"})
                     assertFalse(nom.contains(interdit), dto.getSimpleName() + "." + nom);
-                assertFalse(
-                        composant.getType().isAnnotationPresent(jakarta.persistence.Entity.class));
+                assertFalse(composant.getType().isAnnotationPresent(Entity.class));
                 assertFalse(
                         composant
                                 .getGenericType()

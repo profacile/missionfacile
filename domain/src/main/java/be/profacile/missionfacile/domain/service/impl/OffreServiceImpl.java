@@ -11,12 +11,14 @@ import be.profacile.missionfacile.domain.repository.CompetenceRepository;
 import be.profacile.missionfacile.domain.repository.EntrepriseRepository;
 import be.profacile.missionfacile.domain.repository.OffreRepository;
 import be.profacile.missionfacile.domain.service.OffreService;
+
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 /** Service transactionnel des cas d’utilisation UML. */
 @Service
@@ -45,14 +47,15 @@ public class OffreServiceImpl implements OffreService {
                         .orElseThrow(() -> new AccesInterditException("Compte entreprise requis"));
         exiger(donnees != null, "Offre requise");
         String titre = texte(donnees.getTitre(), 150);
-        String description = texte(donnees.getDescription(), Integer.MAX_VALUE);
+        String description = texte(donnees.getDescription(), 10_000);
         String lieu = texte(donnees.getLieu(), 255);
         exiger(donnees.getDureeJours() > 0, "Durée positive requise");
         prix(donnees.getTjmMax());
         Set<Competence> chargees = new HashSet<>();
-        if (competenceIds != null)
-            for (Long id : competenceIds)
-                chargees.add(reference(competences.findById(idValide(id))));
+        exiger(
+                competenceIds != null && !competenceIds.isEmpty(),
+                "Au moins une compétence requise");
+        for (Long id : competenceIds) chargees.add(reference(competences.findById(idValide(id))));
         Offre offre =
                 new Offre(
                         titre,
@@ -95,10 +98,13 @@ public class OffreServiceImpl implements OffreService {
             throw new AccesInterditException("Offre d’une autre entreprise");
         etat(offre.getStatut() == StatutOffre.BROUILLON, "Seul un brouillon peut être soumis");
         texte(offre.getTitre(), 150);
-        texte(offre.getDescription(), Integer.MAX_VALUE);
+        texte(offre.getDescription(), 10_000);
         texte(offre.getLieu(), 255);
         exiger(offre.getDureeJours() > 0, "Durée positive requise");
         prix(offre.getTjmMax());
+        etat(
+                !offre.getCompetences().isEmpty(),
+                "Une offre sans compétence ne peut pas être soumise");
         offre.soumettre();
         return offres.saveAndFlush(offre);
     }

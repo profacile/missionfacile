@@ -12,7 +12,7 @@ domain/service/impl      services transactionnels complets
 rest/dto/request         entrées HTTP validées
 rest/dto/response        sorties explicites sans entités JPA
 rest/mapper              conversions DTO / entité
-rest/controller          contrôleurs métier à compléter
+rest/controller          contrôleurs métier PFD-79/80/81 et authentification
 bootstrap                démarrage HTTP, JWT et adaptateurs techniques
 ```
 
@@ -28,7 +28,7 @@ Tous les tests du socle et des services sont exécutés par défaut. Les anciens
 
 ## Continuer le sprint
 
-Brancher les contrôleurs restants sur les interfaces de services et les mappers, puis ajouter leur recette HTTP. Ne pas injecter les repositories dans un contrôleur ou un mapper. Les règles et transitions sont déjà vérifiées dans les services. Le [guide](docs/services-sprint-3.md) donne les signatures et routes attendues.
+Les contrôleurs du périmètre PFD-79/80/81 sont intégrés dans cette branche, avec leur recette HTTP. Ne pas injecter les repositories dans un contrôleur ou un mapper. Les règles et transitions sont déjà vérifiées dans les services. Le [guide](docs/services-sprint-3.md) donne les signatures et routes attendues.
 
 ## Démarrage local et connexion — PFD-94
 
@@ -43,7 +43,7 @@ Lancer d’abord `clean install`. Puis ouvrir http://localhost:8080/swagger-ui/i
 
 Pour le déploiement hors profil local, les clés/secrets et la base sont configurés explicitement : voir le même guide. Les tests autonomes ne nécessitent aucune donnée ou clé réelle. Le 401 d’une route non publique sans jeton intervient avant le routage MVC ; une route inconnue authentifiée retourne 404.
 
-Compétences et cycle des offres restent à Amandine (PFD-80, PR #9). Leurs accès GET sont publics ; ils ne sont disponibles qu’après ajout de leurs contrôleurs.
+Les contrôleurs d’Amandine (PFD-80, PR #9) sont raccordés au socle dans cette branche. Leurs accès GET sont publics ; la recette commune couvre maintenant création, soumission, validation et candidature.
 
 Les contrôleurs de Carine et Bernard sont conservés et testés. Voir [l’exemple PFD-79](docs/exemple-PFD-79.md).
 
