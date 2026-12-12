@@ -3,8 +3,13 @@ package be.profacile.missionfacile.rest.controller;
 import be.profacile.missionfacile.domain.service.CompetenceService;
 import be.profacile.missionfacile.rest.dto.response.CompetenceResponse;
 import be.profacile.missionfacile.rest.mapper.CompetenceMapper;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 import java.util.List;
-import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/competences")

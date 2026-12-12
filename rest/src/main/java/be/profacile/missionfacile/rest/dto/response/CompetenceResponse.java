@@ -1,3 +1,9 @@
 package be.profacile.missionfacile.rest.dto.response;
 
-public record CompetenceResponse(Long id, String libelle) { }
+
+
+/** Contrat de sortie explicite : aucune entité JPA ni donnée d’authentification. */
+public record CompetenceResponse(
+        Long id,
+        String libelle
+) {}

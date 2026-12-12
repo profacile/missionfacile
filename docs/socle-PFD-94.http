@@ -1,0 +1,54 @@
+# IntelliJ HTTP Client : définir motDePasseDemo dans http-client.private.env.json, ignoré par Git.
+@baseUrl = http://localhost:8080
+
+### Connexion entreprise
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"email":"entreprise@example.invalid","motDePasse":"{{motDePasseDemo}}"}
+
+> {% client.global.set("entrepriseToken", response.body.accessToken); %}
+
+### Identité réelle et identifiant de l'entreprise
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{entrepriseToken}}
+
+> {% client.global.set("entrepriseId", response.body.id); %}
+
+### Connexion consultant
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"email":"alex.dupont@example.invalid","motDePasse":"{{motDePasseDemo}}"}
+
+> {% client.global.set("consultantToken", response.body.accessToken); %}
+
+### Connexion gestionnaire
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"email":"gestion@example.invalid","motDePasse":"{{motDePasseDemo}}"}
+
+> {% client.global.set("gestionnaireToken", response.body.accessToken); %}
+
+### Connexion autre entreprise pour les tests de refus
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{"email":"autre@example.invalid","motDePasse":"{{motDePasseDemo}}"}
+
+> {% client.global.set("autreEntrepriseToken", response.body.accessToken); %}
+
+### API déjà livrée : profil de l'entreprise
+GET {{baseUrl}}/api/entreprises/{{entrepriseId}}
+Authorization: Bearer {{entrepriseToken}}
+
+### La liste privée sans jeton reste interdite : 401
+GET {{baseUrl}}/api/candidatures
+
+### Route inconnue authentifiée : 404
+GET {{baseUrl}}/api/route-inexistante
+Authorization: Bearer {{entrepriseToken}}
+
+### Compétences publiques : 200
+GET {{baseUrl}}/api/competences

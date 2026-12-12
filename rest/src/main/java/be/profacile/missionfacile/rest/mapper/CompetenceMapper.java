@@ -6,7 +6,8 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class CompetenceMapper {
-    public CompetenceResponse toResponse(Competence competence) {
-        return new CompetenceResponse(competence.getId(), competence.getLibelle());
+    public CompetenceResponse toResponse(Competence entity) {
+        if (entity == null) throw new IllegalArgumentException("Entité requise");
+        return new CompetenceResponse(entity.getId(), entity.getLibelle());
     }
 }

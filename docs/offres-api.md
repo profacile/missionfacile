@@ -33,8 +33,8 @@ Parcours UC1 côté entreprise : créer une offre en brouillon, la soumettre au 
 
 | Suite | Module | Vérifie |
 | --- | --- | --- |
-| `OffreServiceExerciceTest`, `CompetenceServiceExerciceTest` | domain | Scénarios fournis (`-Pexercices-services`) |
-| `OffreServiceTest` | domain | Refus complémentaires : rôle, durée/TJM, compétence inexistante (404), propriété, brouillon non public |
+| `OffreServiceExerciceTest`, `CompetenceServiceExerciceTest` | domain | Contrats métier actifs par défaut |
+| `Pfd94SocleApiTest` et `RecetteSprint3ApiTest` | bootstrap | Login réel du socle, parcours complet jusqu’à RETENUE et deux soumissions concurrentes |
 | `OffreMapperTest` | rest | Réponse sans données de compte, tri des compétences |
 | `OffreApiTest` | bootstrap | Chaîne HTTP + JWT + H2 : 200/201/400/401/403/404/409 et état en base |
 
@@ -44,3 +44,11 @@ Parcours UC1 côté entreprise : créer une offre en brouillon, la soumettre au 
 ```
 
 Exemples reproductibles : [offres-api.http](offres-api.http). Données et comptes fictifs uniquement.
+
+## Intégration avec le socle PFD-94
+
+Démarrer le [profil local](socle-PFD-94.md), puis les connexions de [socle-PFD-94.http](socle-PFD-94.http). La [recette commune](recette-sprint-3.http) gère maintenant les identifiants en mémoire du client, de la création de l’offre à la candidature retenue.
+
+Un seul OffreMapper assure entrée et sortie. Le service charge les vraies compétences, exige une liste non vide, fixe le propriétaire et BROUILLON, puis verrouille la soumission avant de vérifier l’état. Le Response DTO conserve les compétences sous forme de DTO id/libelle triés ; aucune entité JPA ni donnée de compte n’est renvoyée.
+
+Une compétence inexistante retourne 404 (comme documenté), tandis qu’une liste vide, un identifiant nul/négatif, une durée non positive ou un TJM invalide retourne 400. La seconde soumission d’une offre en validation retourne 409. Les tests vérifient la persistance et les refus sans mutation.

@@ -5,8 +5,13 @@ import be.profacile.missionfacile.rest.dto.request.EntreprisePatchRequest;
 import be.profacile.missionfacile.rest.dto.response.EntrepriseResponse;
 import be.profacile.missionfacile.rest.mapper.EntrepriseMapper;
 import jakarta.validation.Valid;
-import org.springframework.web.bind.annotation.*;
 import java.security.Principal;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/entreprises")

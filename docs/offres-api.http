@@ -1,12 +1,10 @@
 @baseUrl = http://localhost:8080
-@offreId = 1
-@javaId = 1
-# Renseigner les jetons dans votre client HTTP, jamais dans un fichier commité.
-@entrepriseToken = REMPLACER_LOCALEMENT
-@autreEntrepriseToken = REMPLACER_LOCALEMENT
+# Exécuter d’abord socle-PFD-94.http : jetons par rôle en mémoire, aucun secret dans ce fichier.
 
 ### Référentiel des compétences (public) : 200
 GET {{baseUrl}}/api/competences
+
+> {% client.global.set("javaId", response.body.find(c => c.libelle === "Java").id); %}
 
 ### Recherche exacte, sans tenir compte de la casse : 200 (liste vide si aucune correspondance)
 GET {{baseUrl}}/api/competences?libelle=java
@@ -18,6 +16,8 @@ Content-Type: application/json
 
 {"titre": "Mission Java fictive", "description": "Backend Spring Boot", "lieu": "Bruxelles",
   "dureeJours": 20, "tjmMax": 600.00, "competenceIds": [{{javaId}}]}
+
+> {% if (response.status === 201) client.global.set("offreId", response.body.id); %}
 
 ### Entrée invalide (durée nulle, TJM négatif) : 400
 POST {{baseUrl}}/api/offres
