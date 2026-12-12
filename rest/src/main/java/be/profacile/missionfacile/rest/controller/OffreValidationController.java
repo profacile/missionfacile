@@ -3,8 +3,11 @@ package be.profacile.missionfacile.rest.controller;
 import be.profacile.missionfacile.domain.service.OffreValidationService;
 import be.profacile.missionfacile.rest.dto.response.OffreValidationResponse;
 import be.profacile.missionfacile.rest.mapper.OffreValidationMapper;
-import org.springframework.web.bind.annotation.*;
 import java.security.Principal;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/offres")

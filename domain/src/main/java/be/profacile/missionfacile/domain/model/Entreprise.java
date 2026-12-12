@@ -1,6 +1,8 @@
 package be.profacile.missionfacile.domain.model;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import java.time.LocalDateTime;
 
 @Entity
@@ -16,11 +18,15 @@ public class Entreprise extends Utilisateur {
     @Column(name = "secteur", nullable = false)
     private String secteur;
 
-    public Entreprise() {
-    }
+    public Entreprise() {}
 
-    public Entreprise(String email, String motDePasse, java.time.LocalDateTime dateInscription,
-                      String nom, String numeroTva, String secteur) {
+    public Entreprise(
+            String email,
+            String motDePasse,
+            LocalDateTime dateInscription,
+            String nom,
+            String numeroTva,
+            String secteur) {
         super(email, motDePasse, dateInscription);
         this.nom = nom;
         this.numeroTva = numeroTva;

@@ -4,6 +4,5 @@ import be.profacile.missionfacile.domain.model.StatutCandidature;
 import jakarta.validation.constraints.NotNull;
 
 public record CandidatureStatutRequest(
-    @NotNull StatutCandidature statut
-) {
-}
+        @NotNull StatutCandidature statut
+) {}

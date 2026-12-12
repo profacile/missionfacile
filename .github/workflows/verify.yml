@@ -25,7 +25,7 @@ jobs:
           path: '**/target/surefire-reports/'
           retention-days: 7
   technical:
-    name: Squelette technique
+    name: Build complet et parcours
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -34,8 +34,8 @@ jobs:
           distribution: temurin
           java-version: '25'
           cache: maven
-      - name: Compiler et vérifier le démarrage Spring Boot
-        run: sh mvnw -B -ntp -pl bootstrap -am test -Dtest=MissionFacileApplicationTest -Dsurefire.failIfNoSpecifiedTests=false
+      - name: Vérifier le build, les services et les parcours
+        run: sh mvnw -B -ntp clean verify
       - name: Conserver les rapports JUnit
         if: always()
         uses: actions/upload-artifact@v7
@@ -74,7 +74,7 @@ jobs:
           java-version: '25'
           cache: maven
       - name: Vérifier les conversions et les champs PATCH
-        run: sh mvnw -B -ntp -pl rest -am test '-Dtest=*Mapper*Test' -Dsurefire.failIfNoSpecifiedTests=false
+        run: sh mvnw -B -ntp -pl rest -am test '-Dtest=*Mapper*Test,ContratsDtoTest,ArchitectureRestTest' -Dsurefire.failIfNoSpecifiedTests=false
       - uses: actions/upload-artifact@v7
         if: always()
         with:

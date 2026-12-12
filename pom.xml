@@ -13,7 +13,7 @@
   <packaging>pom</packaging>
   <name>MissionFacile — PROFACILE SRL</name>
   <properties>
-    <exercices.exclus>exercice-services</exercices.exclus>
+    <exercices.exclus/>
     <java.version>25</java.version>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
   </properties>
