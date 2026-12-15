@@ -1,3 +1,5 @@
+> Archive pédagogique : ce document conserve les consignes initiales du sprint 2. Les implémentations ont évolué depuis. Pour l'état du backend et les commandes actuelles, consulter le README et [le guide de production](production.md).
+
 # Sprint 2 — Modèle JPA et repositories MissionFacile
 
 ## Objectif et répartition

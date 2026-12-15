@@ -66,3 +66,7 @@ Codes d'erreur communs :
 ## Comptes de test
 
 Les quatre comptes fictifs sont fournis par le profil local ; voir [le guide PFD-94](docs/socle-PFD-94.md). Le mot de passe est saisi localement, jamais committé.
+
+## Préproduction et exploitation
+
+Voir [la configuration de production](docs/production.md) : PostgreSQL/Flyway, identité, secrets, santé, CORS, image et recette. Le mode local reste réservé aux données fictives.

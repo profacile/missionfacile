@@ -9,8 +9,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
@@ -30,7 +30,8 @@ public class ApiSecurityConfiguration {
                                     "{\"type\":\"about:blank\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Authentification"
                                         + " requise ou jeton invalide\"}");
                 };
-        return http.csrf(csrf -> csrf.disable())
+        return http.cors(cors -> {})
+                .csrf(csrf -> csrf.disable())
                 .sessionManagement(
                         session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(
@@ -38,6 +39,13 @@ public class ApiSecurityConfiguration {
                             // Laisser le dispatch d'erreur restituer le code initial, sans le
                             // transformer en 401.
                             auth.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll();
+                            auth.requestMatchers(
+                                            HttpMethod.GET,
+                                            "/actuator/health",
+                                            "/actuator/health/liveness",
+                                            "/actuator/health/readiness")
+                                    .permitAll();
+                            auth.requestMatchers("/actuator/**").denyAll();
                             auth.requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll();
                             auth.requestMatchers(
                                             HttpMethod.GET,
