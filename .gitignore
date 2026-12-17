@@ -4,3 +4,13 @@
 .vscode/
 .env
 *.log
+/missionfacile/
+
+# Environnements HTTP personnels (mots de passe / jetons locaux)
+http-client.private.env.json
+
+# Secrets et sauvegardes de déploiement
+.env.*
+!.env.example
+*.dump
+/backups/

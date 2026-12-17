@@ -5,5 +5,13 @@ public enum StatutCandidature {
     RECUE,
     PRESELECTIONNEE,
     RETENUE,
-    REFUSEE
+    REFUSEE;
+
+    public boolean peutPasserA(StatutCandidature cible) {
+        return switch (this) {
+            case RECUE -> cible == PRESELECTIONNEE || cible == REFUSEE;
+            case PRESELECTIONNEE -> cible == RETENUE || cible == REFUSEE;
+            case RETENUE, REFUSEE -> false;
+        };
+    }
 }

@@ -1,0 +1,35 @@
+@baseUrl = http://localhost:8080
+@entrepriseId = 1
+@offreId = 1
+# Renseigner les variables dans votre client HTTP, jamais avec un jeton commité.
+@entrepriseToken = REMPLACER_LOCALEMENT
+@gestionnaireToken = REMPLACER_LOCALEMENT
+
+### Lire son profil : 200
+GET {{baseUrl}}/api/entreprises/{{entrepriseId}}
+Authorization: Bearer {{entrepriseToken}}
+
+### Modifier uniquement le nom : 200, secteur et TVA conservés
+PATCH {{baseUrl}}/api/entreprises/{{entrepriseId}}
+Authorization: Bearer {{entrepriseToken}}
+Content-Type: application/json
+
+{"nom": "Entreprise de démonstration"}
+
+### Refuser un nom blanc : 400
+PATCH {{baseUrl}}/api/entreprises/{{entrepriseId}}
+Authorization: Bearer {{entrepriseToken}}
+Content-Type: application/json
+
+{"nom": "   "}
+
+### Publier une offre EN_VALIDATION : 200 ; rejouer la requête : 409
+POST {{baseUrl}}/api/offres/{{offreId}}/validation
+Authorization: Bearer {{gestionnaireToken}}
+
+### Une entreprise ne peut pas valider : 403
+POST {{baseUrl}}/api/offres/{{offreId}}/validation
+Authorization: Bearer {{entrepriseToken}}
+
+### Sans authentification : 401
+GET {{baseUrl}}/api/entreprises/{{entrepriseId}}

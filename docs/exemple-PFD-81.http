@@ -1,0 +1,78 @@
+@baseUrl = http://localhost:8080
+@offreId = 1
+@candidatureId = 1
+# Renseigner les variables dans votre client HTTP, jamais avec un jeton commité.
+@consultantToken = REMPLACER_LOCALEMENT
+@autreConsultantToken = REMPLACER_LOCALEMENT
+@entrepriseToken = REMPLACER_LOCALEMENT
+
+### Consulter son profil consultant : 200
+GET {{baseUrl}}/api/consultants/me
+Authorization: Bearer {{consultantToken}}
+
+### Modifier son TJM uniquement : 200, nom/prenom conservés
+PATCH {{baseUrl}}/api/consultants/me
+Authorization: Bearer {{consultantToken}}
+Content-Type: application/json
+
+{"tjm": 650.00}
+
+### TJM négatif refusé : 400
+PATCH {{baseUrl}}/api/consultants/me
+Authorization: Bearer {{consultantToken}}
+Content-Type: application/json
+
+{"tjm": -1}
+
+### Une entreprise ne peut pas consulter un profil consultant : 403
+GET {{baseUrl}}/api/consultants/me
+Authorization: Bearer {{entrepriseToken}}
+
+### Postuler sur une offre publiée : 201
+POST {{baseUrl}}/api/offres/{{offreId}}/candidatures
+Authorization: Bearer {{consultantToken}}
+Content-Type: application/json
+
+{"message": "Disponible dès le 1er février, expérience Spring Boot confirmée."}
+
+### Message blanc refusé : 400
+POST {{baseUrl}}/api/offres/{{offreId}}/candidatures
+Authorization: Bearer {{consultantToken}}
+Content-Type: application/json
+
+{"message": "   "}
+
+### Offre inexistante : 404
+POST {{baseUrl}}/api/offres/999999/candidatures
+Authorization: Bearer {{consultantToken}}
+Content-Type: application/json
+
+{"message": "Motivation"}
+
+### Candidature en doublon sur la même offre : 409
+POST {{baseUrl}}/api/offres/{{offreId}}/candidatures
+Authorization: Bearer {{consultantToken}}
+Content-Type: application/json
+
+{"message": "Nouvelle tentative"}
+
+### Lister ses candidatures (consultant) ou celles de ses offres (entreprise) : 200
+GET {{baseUrl}}/api/candidatures
+Authorization: Bearer {{consultantToken}}
+
+### Présélectionner une candidature : 200
+PATCH {{baseUrl}}/api/candidatures/{{candidatureId}}/statut
+Authorization: Bearer {{entrepriseToken}}
+Content-Type: application/json
+
+{"statut": "PRESELECTIONNEE"}
+
+### Transition interdite (RECUE vers RETENUE) : 409
+PATCH {{baseUrl}}/api/candidatures/{{candidatureId}}/statut
+Authorization: Bearer {{entrepriseToken}}
+Content-Type: application/json
+
+{"statut": "RETENUE"}
+
+### Sans authentification : 401
+GET {{baseUrl}}/api/consultants/me
